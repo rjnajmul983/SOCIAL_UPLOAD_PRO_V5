@@ -1,0 +1,152 @@
+
+name: Import SOCIAL UPLOAD PRO v5 source ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-upload-pro-v5-source-import
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Verify import token
+        shell: bash
+        env:
+          IMPORT_TOKEN: ${{ secrets.V5_IMPORT_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${IMPORT_TOKEN:-}" ]]; then
+            echo "::error::V5_IMPORT_TOKEN secret is missing."
+            exit 1
+          fi
+
+          echo "Import token configured."
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.V5_IMPORT_TOKEN }}
+          persist-credentials: true
+          fetch-depth: 0
+          clean: true
+
+      - name: Validate and extract complete ZIP
+        shell: bash
+        env:
+          ARCHIVE_NAME: SOCIAL_UPLOAD_PRO_v5_CLEAN_START.zip
+        run: |
+          set -euo pipefail
+
+          test -s "$ARCHIVE_NAME" || {
+            echo "::error::Upload SOCIAL_UPLOAD_PRO_v5_CLEAN_START.zip to repository root."
+            exit 1
+          }
+
+          python3 - <<'PY'
+          import os, stat, zipfile
+          from pathlib import Path, PurePosixPath
+
+          archive = Path(os.environ["ARCHIVE_NAME"])
+
+          required = {
+              ".github/workflows/01-bootstrap-v5-signing.yml",
+              ".github/workflows/02-build-v5.yml",
+              ".github/workflows/daily-puzzle.yml",
+              "app/build.gradle.kts",
+              "app/src/main/AndroidManifest.xml",
+              "settings.gradle.kts",
+              "build.gradle.kts",
+              "puzzle-automation/package.json",
+              "puzzle-automation/cloudflare/wrangler.toml",
+          }
+
+          with zipfile.ZipFile(archive) as z:
+              names = set()
+
+              for info in z.infolist():
+                  name = info.filename
+                  p = PurePosixPath(name)
+
+                  if p.is_absolute() or ".." in p.parts or chr(92) in name:
+                      raise SystemExit(f"Unsafe ZIP path: {name}")
+
+                  if stat.S_ISLNK(info.external_attr >> 16):
+                      raise SystemExit(f"ZIP symlink blocked: {name}")
+
+                  if not info.is_dir():
+                      names.add(name)
+                      lower = name.lower()
+
+                      if lower.endswith((".keystore", ".jks", ".p12", ".pfx")):
+                          raise SystemExit("Private signing key found in ZIP.")
+
+                      if lower.endswith("/.env") or lower == ".env":
+                          raise SystemExit("Real .env file found in ZIP.")
+
+              missing = required - names
+
+              if missing:
+                  raise SystemExit(
+                      "Missing files: " + ", ".join(sorted(missing))
+                  )
+
+              if Path("app").exists() or Path("settings.gradle.kts").exists():
+                  raise SystemExit(
+                      "Repository already contains an Android project. "
+                      "Use a new empty repository."
+                  )
+
+              z.extractall(Path.cwd())
+
+          for rel in required:
+              if not Path(rel).is_file():
+                  raise SystemExit(f"Extraction failed: {rel}")
+
+          archive.unlink()
+
+          print("SOCIAL UPLOAD PRO V5 source extracted successfully.")
+          PY
+
+      - name: Commit imported source
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "Import SOCIAL UPLOAD PRO v5 source"
+
+          git push origin "HEAD:${GITHUB_REF_NAME}" || {
+            echo "::error::Push failed. Check V5_IMPORT_TOKEN Contents and Workflows permissions."
+            exit 1
+          }
+
+      - name: Import summary
+        if: success()
+        run: |
+          {
+            echo "## V5 Source Import Successful"
+            echo ""
+            echo "- Android source imported."
+            echo "- Puzzle automation imported."
+            echo "- Build workflows imported."
+            echo "- Next: run the one-time signing bootstrap."
+          } >> "$GITHUB_STEP_SUMMARY"
