@@ -1,0 +1,21 @@
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
+*.apk
+
+# Puzzle automation and local credentials
+node_modules/
+puzzle-automation/node_modules/
+puzzle-automation/output/
+puzzle-automation/.env
+.env
+*.pem
+*.p12
+*.jks
+*.keystore
+*.apk
+
+__pycache__/
+*.pyc

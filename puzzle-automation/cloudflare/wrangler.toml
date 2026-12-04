@@ -1,0 +1,13 @@
+name = "social-upload-pro-puzzle-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-03"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "puzzle-automation"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+# Replace with the GitHub repository that contains this v5 monorepo.
+GITHUB_REPOSITORY = "YOUR_GITHUB_USERNAME/SOCIAL_UPLOAD_PRO_V5"
+GITHUB_REF = "main"

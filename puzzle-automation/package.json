@@ -1,0 +1,22 @@
+{
+  "name": "social-upload-pro-puzzle-automation",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "description": "Three.js character engine with phoneme-informed viseme facial animation, MediaPipe pose capture retargeting, 3D props and daily puzzle video automation",
+  "scripts": {
+    "generate": "node src/puzzles/generate.mjs --out output/episodes.json",
+    "render": "node src/render/render-day.mjs --input output/episodes.json --output output/videos",
+    "test": "node --test src/tests/*.test.mjs",
+    "build:3d": "node src/render/build-3d.mjs",
+    "preview:3d": "node src/render/build-preview.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "esbuild": "0.25.11",
+    "three": "0.180.0"
+  }
+}

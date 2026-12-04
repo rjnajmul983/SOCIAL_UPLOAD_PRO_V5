@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080, initial-scale=1, maximum-scale=1">
+  <title>Brain Arena — Animated Puzzle Show</title>
+  <style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#071126;font-family:Inter,Arial,sans-serif}
+body{color:#fff}
+#frame{position:relative;width:1080px;height:1920px;overflow:hidden;padding:48px 64px;background:radial-gradient(ellipse at 50% 20%,#274c83 0%,#152d55 34%,#09152e 76%);isolation:isolate}
+#frame:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;background-image:radial-gradient(#d7e7ff 1.4px,transparent 1.4px);background-size:38px 38px;mask-image:linear-gradient(180deg,#000,transparent 72%)}
+.ambient{position:absolute;border-radius:50%;filter:blur(8px);opacity:.55;z-index:-1;pointer-events:none}
+.ambient-a{width:620px;height:620px;left:-260px;top:360px;background:radial-gradient(circle,#3185df,transparent 70%);animation:ambient-drift 9s ease-in-out infinite alternate}
+.ambient-b{width:650px;height:650px;right:-300px;bottom:200px;background:radial-gradient(circle,#9a4dcc,transparent 70%);animation:ambient-drift 11s ease-in-out infinite alternate-reverse}
+.topbar{display:flex;align-items:center;gap:20px;height:100px;position:relative;z-index:4}
+.brand-mark{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#ffdf7a,#ff8068);font-size:31px;font-weight:1000;color:#15213c;box-shadow:0 12px 35px #ff8a4a55;transform:rotate(-5deg)}
+.brand-name{font-size:31px;font-weight:1000;letter-spacing:4px}
+.brand-sub{font-size:15px;color:#b2c9ec;letter-spacing:5px;margin-top:6px}
+.episode-pill{margin-left:auto;border:2px solid #789bca;border-radius:30px;padding:15px 24px;font-weight:900;letter-spacing:2px;color:#dceaff;font-size:17px;background:#142b4c99}
+.host-area{height:590px;position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.host-area:before{content:"";position:absolute;width:470px;height:470px;left:50%;top:48%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #82b7ee33;box-shadow:0 0 0 24px #82b7ee0a,0 0 0 52px #82b7ee08, inset 0 0 60px #6fb4ff14;z-index:0;animation:halo-breathe 4s ease-in-out infinite}
+.host-area:after{content:"";position:absolute;width:470px;height:65px;left:50%;bottom:22px;transform:translateX(-50%);border-radius:50%;background:#02071455;filter:blur(22px);z-index:-1}
+.character{width:410px;height:490px;position:relative;z-index:2;filter:drop-shadow(0 24px 25px #02071470);transform-origin:50% 90%;animation:character-idle 3.2s ease-in-out infinite}
+.character svg{width:100%;height:100%;overflow:visible}
+.character-shadow{fill:#020817;opacity:.3}
+.character-body{transform-origin:210px 390px;animation:body-breathe 2.8s ease-in-out infinite}
+.head{fill:#f2bd8e;stroke:#26395e;stroke-width:10;stroke-linejoin:round}
+.ear{fill:#eaa477;stroke:#26395e;stroke-width:8}
+.neck{fill:#eaa477;stroke:#26395e;stroke-width:8}
+.hair{fill:#5a4563;stroke:#26395e;stroke-width:9;stroke-linejoin:round}
+.hair-detail{fill:none;stroke:#98758a;stroke-width:8;stroke-linecap:round}
+.eye-white{fill:#fff}
+.pupil{fill:#25395d;transform-origin:center;transition:transform .2s}
+.eye-glint{fill:#fff}
+.eyelid{fill:#f2bd8e;opacity:0;transform:translateY(-25px);transform-origin:center}
+.brow{fill:none;stroke:#51364a;stroke-width:9;stroke-linecap:round;transition:transform .2s}
+.blush{fill:#f47f91;opacity:.48}
+.mouth{fill:none;stroke:#7b3546;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;display:none}
+.mouth-open{fill:#6d2d47;stroke:#7b3546;display:none}
+.mouth-flat{display:none}
+.mouth-sad{display:none}
+.coat{fill:url(#prof-coat);stroke:#26395e;stroke-width:11;stroke-linejoin:round}
+.coat-panel{fill:#d9eaff;stroke:#26395e;stroke-width:7;stroke-linejoin:round}
+.shirt{fill:#f7fbff;stroke:#26395e;stroke-width:6}
+.bowtie{fill:#ff8b79;stroke:#26395e;stroke-width:6;stroke-linejoin:round}
+.pocket{fill:#a8c9e9;stroke:#26395e;stroke-width:6}
+.pocket-line{fill:none;stroke:#7197c2;stroke-width:5}
+.collar{fill:none;stroke:#26395e;stroke-width:8;stroke-linecap:round}
+.leg{fill:#526b98;stroke:#26395e;stroke-width:9;stroke-linejoin:round}
+.shoe{fill:#f4b65f;stroke:#26395e;stroke-width:9;stroke-linejoin:round}
+.arm{transform-box:fill-box;transform-origin:50% 12%;transition:transform .4s}
+.sleeve{fill:#eaf4ff;stroke:#26395e;stroke-width:10;stroke-linejoin:round}
+.hand{fill:#f2bd8e;stroke:#26395e;stroke-width:8;stroke-linejoin:round}
+.finger{fill:none;stroke:#26395e;stroke-width:6;stroke-linecap:round}
+.glasses{fill:none;stroke:#26395e;stroke-width:7;stroke-linejoin:round}
+.prop{transform-box:fill-box;transform-origin:center;animation:prop-float 2.8s ease-in-out infinite}
+.prop-professor{transform-origin:82% 20%}
+.host-area .spark{position:absolute;color:#ffe18b;font-size:62px;z-index:1;animation:twinkle 1.4s ease-in-out infinite alternate}
+.spark-one{left:92px;top:85px}.spark-two{right:88px;bottom:88px;animation-delay:.5s}
+.spark-three{left:245px;bottom:62px;font-size:36px!important;animation-delay:.9s}
+.spark-four{right:245px;top:135px;font-size:34px!important;animation-delay:1.2s}
+.speech-bubble{position:absolute;right:5px;top:65px;max-width:345px;padding:23px 27px;border:3px solid #d9e9ff;border-radius:28px 28px 8px 28px;background:linear-gradient(145deg,#fff,#dceaff);color:#172440;font-weight:1000;font-size:23px;line-height:1.24;box-shadow:0 16px 35px #02071466;transform:rotate(2deg);z-index:5}
+.speech-bubble:after{content:"";position:absolute;left:25px;bottom:-17px;border-width:16px 16px 0 0;border-style:solid;border-color:#dceaff transparent transparent transparent}
+.speech-bubble.speaking{animation:bubble-talk .45s ease-in-out infinite alternate}
+.speech-bubble.speech-pop{animation:bubble-pop .45s cubic-bezier(.2,1.5,.4,1) both}
+.character-nameplate{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:5;text-align:center;min-width:270px;padding:13px 24px 12px;border-radius:20px;background:#f8fbff;color:#182847;border:3px solid var(--character-accent,#ffc56b);box-shadow:0 10px 28px #02071466}
+.character-name{font-size:21px;font-weight:1000;letter-spacing:1px}
+.character-role{font-size:12px;font-weight:900;letter-spacing:3px;color:#60789c;margin-top:3px}
+.challenge-card{position:relative;border:2px solid #6489bf;border-radius:42px;padding:38px 38px 34px;background:linear-gradient(145deg,#203d69f2,#142847f5);box-shadow:0 24px 70px #02081788;min-height:475px;z-index:3}
+.category-label{display:inline-block;background:#ffcf67;color:#18213a;font-size:18px;font-weight:1000;letter-spacing:2px;padding:13px 22px;border-radius:30px;box-shadow:0 6px 0 #d38a3c}
+h1{font-size:43px;line-height:1.14;margin:25px 0 22px;font-weight:1000;letter-spacing:-1px;text-shadow:0 4px 15px #02081755}
+.visual-sequence{min-height:112px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:53px;font-weight:1000;letter-spacing:2px;color:#ffe18b;text-shadow:0 5px 20px #ffba3d44}
+.visual-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px auto 6px;max-width:590px}
+.grid-cell{height:72px;border-radius:18px;background:linear-gradient(145deg,#2e507f,#1c365f);border:2px solid #6688bb;display:grid;place-items:center;font-size:37px;font-weight:900;box-shadow:inset 0 0 18px #8bb8ff18,0 5px 0 #102443;animation:grid-pop .45s both}
+.grid-cell:nth-child(2n){animation-delay:.05s}.grid-cell:nth-child(3n){animation-delay:.1s}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.option{min-height:68px;border:2px solid #7194c7;border-radius:18px;background:linear-gradient(145deg,#294a78,#203b66);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:23px;font-weight:900;box-shadow:0 6px 0 #102443;transition:all .25s}
+.option.correct{background:linear-gradient(145deg,#1d936b,#17664f);border-color:#8af0c2;box-shadow:0 0 28px #4ce0a866,0 5px 0 #0e4e40;animation:correct-pop .55s cubic-bezier(.2,1.6,.4,1)}
+.option.wrong{background:#673f55;border-color:#a66b84;opacity:.72}
+.timer-section{display:flex;align-items:center;justify-content:center;gap:34px;height:180px}
+.timer-caption{font-size:22px;letter-spacing:3px;font-weight:1000;color:#ffd978}
+.timer-ring{width:110px;height:110px;border-radius:50%;border:8px solid #ffca61;display:grid;place-items:center;background:#122447;box-shadow:0 0 32px #ffca6155;transition:all .25s}
+.timer-ring[data-urgent="true"]{border-color:#ff737d;box-shadow:0 0 42px #ff536b99;animation:urgent-pulse .4s infinite alternate}
+#timer{font-size:49px;font-weight:1000;color:#fff}
+.answer{font-size:66px;font-weight:1000;color:#fff;margin:8px 0;text-shadow:0 4px 20px #ffffff55}
+.footer{position:absolute;left:64px;right:64px;bottom:45px;text-align:center;z-index:3}
+.footer-line{height:2px;background:linear-gradient(90deg,transparent,#7898c7,transparent);margin-bottom:24px}
+#footer-copy{font-size:18px;letter-spacing:5px;font-weight:1000;color:#b9d0f0}
+.footer-progress{height:9px;border-radius:20px;background:#273b5c;margin-top:22px;overflow:hidden}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#ffbd57,#ff6c79,#a879ff);border-radius:20px;transition:width .08s linear}
+.hidden{display:none!important}
+
+/* Character-specific art direction */
+#character[data-character="brainy"] .head{fill:url(#brainy-body)}
+#character[data-character="brainy"] .body-core{fill:#8157bf;stroke:#49366f;stroke-width:11}
+#character[data-character="brainy"] .hood{fill:#bd82e5;stroke:#49366f;stroke-width:10}
+#character[data-character="brainy"] .hood-string{fill:none;stroke:#f9d9ff;stroke-width:7;stroke-linecap:round}
+#character[data-character="brainy"] .hood-tip{fill:#ffe27d}
+#character[data-character="brainy"] .brain-lobe{fill:#f9a9db;stroke:#49366f;stroke-width:8}
+#character[data-character="brainy"] .brain-line{fill:none;stroke:#bd579d;stroke-width:7;stroke-linecap:round}
+#character[data-character="brainy"] .neck-bib{fill:none;stroke:#f9d9ff;stroke-width:8}
+#character[data-character="brainy"] .badge-star{fill:#ffe27d;stroke:#49366f;stroke-width:7}
+#character[data-character="brainy"] .ear{fill:#e89ad7;stroke:#49366f}
+#character[data-character="brainy"] .leg{fill:#624b9c;stroke:#49366f}
+#character[data-character="brainy"] .shoe{fill:#ffe27d;stroke:#49366f}
+#character[data-character="brainy"] .sleeve{fill:#bd82e5;stroke:#49366f}
+#character[data-character="brainy"] .hand{fill:#f5b2e4;stroke:#49366f}
+#character[data-character="brainy"] .head .unused{display:none}
+#character[data-character="detective"] .head{fill:#e9b889}
+#character[data-character="detective"] .coat{fill:url(#dot-coat)}
+#character[data-character="detective"] .coat-panel{fill:#d59d60}
+#character[data-character="detective"] .shirt{fill:#f6e8c9}
+#character[data-character="detective"] .scarf{fill:#4e8c91;stroke:#26395e;stroke-width:6}
+#character[data-character="detective"] .belt{fill:#604532}
+#character[data-character="detective"] .belt-buckle{fill:#f7cf76;stroke:#26395e;stroke-width:5}
+#character[data-character="detective"] .cap{fill:#537c79;stroke:#26395e;stroke-width:9}
+#character[data-character="detective"] .cap-brim{fill:#9c6b45;stroke:#26395e;stroke-width:8}
+#character[data-character="detective"] .magnifier-glass{fill:#b9f4f2;fill-opacity:.35;stroke:#e7d39b;stroke-width:12}
+#character[data-character="detective"] .magnifier-handle{fill:none;stroke:#e7d39b;stroke-width:16;stroke-linecap:round}
+#character[data-character="detective"] .leg{fill:#465b70}
+#character[data-character="detective"] .shoe{fill:#6d503d}
+#character[data-character="detective"] .sleeve{fill:#d59d60}
+#character[data-character="detective"] .hand{fill:#e9b889}
+#character[data-character="glitch"] .head{fill:url(#bot-shell);stroke:#26395e;stroke-width:12}
+#character[data-character="glitch"] .head-top{fill:#a6c9ff;stroke:#26395e;stroke-width:9}
+#character[data-character="glitch"] .screen{fill:url(#bot-screen);stroke:#26395e;stroke-width:8}
+#character[data-character="glitch"] .body-core{fill:#829bd0;stroke:#26395e;stroke-width:11}
+#character[data-character="glitch"] .chest-panel{fill:#1a3154;stroke:#26395e;stroke-width:8}
+#character[data-character="glitch"] .chest-light{fill:#75e5d5}
+#character[data-character="glitch"] .light-two{fill:#ffcf70}
+#character[data-character="glitch"] .light-three{fill:#ff8291}
+#character[data-character="glitch"] .chest-line{stroke:#9bc8ff;stroke-width:6;stroke-linecap:round}
+#character[data-character="glitch"] .leg{fill:#647eaf}
+#character[data-character="glitch"] .shoe{fill:#ffca70}
+#character[data-character="glitch"] .sleeve{fill:#91b4ec}
+#character[data-character="glitch"] .robot-hand{fill:#9db9ec;stroke:#26395e;stroke-width:8}
+#character[data-character="glitch"] .finger{fill:none;stroke:#26395e;stroke-width:5}
+#character[data-character="glitch"] .ear{fill:#7898d8;stroke:#26395e;stroke-width:8}
+#character[data-character="glitch"] .ear-light{fill:#ffcf70}
+#character[data-character="glitch"] .antenna{fill:none;stroke:#26395e;stroke-width:9;stroke-linecap:round}
+#character[data-character="glitch"] .antenna-light{fill:#ff8291;stroke:#26395e;stroke-width:7}
+#character[data-character="glitch"] .eye-white{fill:#a9fff0}
+#character[data-character="glitch"] .pupil{fill:#fff}
+#character[data-character="glitch"] .eyelid{fill:#18385d}
+#character[data-character="glitch"] .mouth{stroke:#a9fff0}
+#character[data-character="glitch"] .mouth-open{fill:#a9fff0;stroke:#a9fff0}
+#character[data-character="glitch"] .mouth-flat{stroke:#a9fff0}
+#character[data-character="glitch"] .mouth-sad{stroke:#a9fff0}
+
+/* Facial expressions */
+#character[data-expression="excited"] .mouth-smile,
+#character[data-expression="happy"] .mouth-smile{display:block}
+#character[data-expression="surprised"] .mouth-open{display:block}
+#character[data-expression="thinking"] .mouth-flat,
+#character[data-expression="confused"] .mouth-flat{display:block}
+#character[data-expression="sad"] .mouth-sad{display:block}
+#character[data-expression="thinking"] .brow-left{transform:translateY(-8px) rotate(-12deg)}
+#character[data-expression="thinking"] .brow-right{transform:translateY(3px) rotate(12deg)}
+#character[data-expression="confused"] .brow-left{transform:translateY(-9px) rotate(-14deg)}
+#character[data-expression="confused"] .brow-right{transform:translateY(7px) rotate(14deg)}
+#character[data-expression="surprised"] .eye-white{transform:scale(1.15)}
+#character[data-expression="thinking"] .pupil{transform:translate(-5px,-5px)}
+#character[data-expression="confused"] .pupil{transform:translate(5px,1px)}
+#character[data-expression="happy"] .pupil{transform:translateY(2px)}
+#character[data-expression="sad"] .brow{transform:translateY(8px) rotate(10deg)}
+#character[data-expression="happy"] .eye-white{transform:scaleY(.72)}
+#character.blink .eyelid{opacity:1;transform:translateY(0)}
+#character.talking .mouth-smile{animation:mouth-talk .18s ease-in-out infinite alternate}
+#character.talking .mouth-open{animation:mouth-talk-open .18s ease-in-out infinite alternate}
+#character[data-character="glitch"].talking .mouth-open{display:block}
+#character[data-character="glitch"].talking .mouth-smile{display:none}
+
+/* Gesture animation */
+#character[data-gesture="wave"] .arm-right{animation:arm-wave .65s ease-in-out infinite alternate}
+#character[data-gesture="think"] .arm-right{transform:rotate(-24deg) translate(-8px,-14px)}
+#character[data-gesture="think"] .arm-left{transform:rotate(14deg)}
+#character[data-gesture="point"] .arm-right{transform:rotate(-38deg) translate(0,-14px)}
+#character[data-gesture="shrug"] .arm-left{transform:rotate(-32deg) translate(-6px,-10px)}
+#character[data-gesture="shrug"] .arm-right{transform:rotate(32deg) translate(6px,-10px)}
+#character[data-gesture="cheer"] .arm-left{transform:rotate(42deg) translate(-10px,-20px)}
+#character[data-gesture="cheer"] .arm-right{transform:rotate(-42deg) translate(10px,-20px)}
+#character[data-gesture="cheer"]{animation:character-cheer .42s ease-in-out infinite alternate}
+#character[data-character="glitch"][data-gesture="wave"] .arm-right{animation:robot-wave .65s ease-in-out infinite alternate}
+#character[data-character="detective"][data-gesture="think"] .prop-detective{animation:magnifier-search 1.4s ease-in-out infinite alternate}
+#character[data-character="brainy"][data-gesture="think"] .prop-brainy{animation:antenna-think .7s ease-in-out infinite alternate}
+
+.footer{position:absolute;left:64px;right:64px;bottom:45px;text-align:center;z-index:3}
+.footer-line{height:2px;background:linear-gradient(90deg,transparent,#7898c7,transparent);margin-bottom:24px}
+#footer-copy{font-size:18px;letter-spacing:5px;font-weight:1000;color:#b9d0f0}
+.footer-progress{height:9px;border-radius:20px;background:#273b5c;margin-top:22px;overflow:hidden}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#ffbd57,#ff6c79,#a879ff);border-radius:20px;transition:width .08s linear}
+.hidden{display:none!important}
+
+@keyframes halo-breathe{0%,100%{opacity:.55;scale:.98}50%{opacity:1;scale:1.035}}
+@keyframes character-idle{0%,100%{transform:translateY(5px) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1deg)}}
+@keyframes body-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}
+@keyframes character-cheer{from{transform:translateY(-2px) rotate(-2deg) scale(1)}to{transform:translateY(-24px) rotate(2deg) scale(1.035)}}
+@keyframes arm-wave{from{transform:rotate(-15deg)}to{transform:rotate(26deg)}}
+@keyframes robot-wave{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+@keyframes mouth-talk{from{transform:scaleY(.8)}to{transform:scaleY(1.35)}}
+@keyframes mouth-talk-open{from{transform:scaleY(.6)}to{transform:scaleY(1.2)}}
+@keyframes bubble-talk{from{transform:rotate(1deg) scale(1)}to{transform:rotate(3deg) scale(1.025)}}
+@keyframes bubble-pop{0%{transform:rotate(2deg) scale(.7)}75%{transform:rotate(-2deg) scale(1.06)}100%{transform:rotate(2deg) scale(1)}}
+@keyframes twinkle{from{transform:scale(.7) rotate(-12deg);opacity:.55}to{transform:scale(1.12) rotate(14deg);opacity:1}}
+@keyframes prop-float{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -9px;rotate:3deg}}
+@keyframes magnifier-search{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(8deg) translateY(-9px)}}
+@keyframes antenna-think{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes ambient-drift{from{transform:translate3d(-15px,0,0) scale(.96)}to{transform:translate3d(25px,-22px,0) scale(1.06)}}
+@keyframes grid-pop{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes correct-pop{0%{transform:scale(.94)}65%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes cta-card-pop{0%{opacity:0;transform:translateY(35px) scale(.86) rotate(-1deg)}72%{opacity:1;transform:translateY(-4px) scale(1.025) rotate(.5deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes option-enter{0%{opacity:0;transform:translateY(18px) scale(.88)}75%{opacity:1;transform:translateY(-2px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes urgent-pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+}
+
+
+/* Phase 3: cinematic depth, theme worlds, parallax-like particles, and acting polish */
+#frame{--world-a:#274c83;--world-b:#152d55;--world-c:#09152e;--accent:#ffcf67;--accent-two:#7ce8dc}
+#frame[data-theme="space"]{--world-a:#493d88;--world-b:#1c2459;--world-c:#090f2c;--accent:#b8a4ff;--accent-two:#7be5ff;background:radial-gradient(ellipse at 50% 18%,var(--world-a),var(--world-b) 38%,var(--world-c) 82%)}
+#frame[data-theme="jungle"]{--world-a:#397c68;--world-b:#164b4b;--world-c:#08252e;--accent:#f5d477;--accent-two:#8be1a8;background:radial-gradient(ellipse at 50% 18%,var(--world-a),var(--world-b) 40%,var(--world-c) 84%)}
+#frame[data-theme="mystery"]{--world-a:#705080;--world-b:#35264e;--world-c:#11152e;--accent:#e8b8ff;--accent-two:#88d9df;background:radial-gradient(ellipse at 50% 18%,var(--world-a),var(--world-b) 40%,var(--world-c) 84%)}
+#frame[data-theme="neon-lab"]{background:radial-gradient(ellipse at 50% 18%,#315d96 0%,#152d55 40%,#09152e 82%)}
+#frame[data-theme="space"]:before{background-image:radial-gradient(#fff 1.2px,transparent 1.2px);background-size:51px 51px;opacity:.25}
+#frame[data-theme="jungle"]:before{background-image:radial-gradient(#a9e8a8 1.5px,transparent 1.5px);background-size:43px 43px;opacity:.13}
+#frame[data-theme="mystery"]:before{background-image:radial-gradient(#f0c9ff 1.2px,transparent 1.2px);background-size:46px 46px;opacity:.18}
+#frame[data-theme="space"] .ambient-a{background:radial-gradient(circle,#7b64e7,transparent 70%)}
+#frame[data-theme="space"] .ambient-b{background:radial-gradient(circle,#287fc8,transparent 70%)}
+#frame[data-theme="jungle"] .ambient-a{background:radial-gradient(circle,#5fcf92,transparent 70%)}
+#frame[data-theme="jungle"] .ambient-b{background:radial-gradient(circle,#c4b95a,transparent 70%)}
+#frame[data-theme="mystery"] .ambient-a{background:radial-gradient(circle,#b86ac8,transparent 70%)}
+#frame[data-theme="mystery"] .ambient-b{background:radial-gradient(circle,#5476bc,transparent 70%)}
+.theme-backdrop{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.35;overflow:hidden}
+.theme-backdrop:before,.theme-backdrop:after{content:"";position:absolute;border:2px solid var(--accent-two);border-radius:50%;width:720px;height:720px;left:50%;top:28%;transform:translate(-50%,-50%) rotateX(68deg);box-shadow:0 0 35px color-mix(in srgb,var(--accent-two) 28%,transparent),inset 0 0 35px color-mix(in srgb,var(--accent-two) 18%,transparent)}
+.theme-backdrop:after{width:850px;height:850px;transform:translate(-50%,-50%) rotateX(68deg) rotateZ(35deg);opacity:.5}
+#frame[data-theme="jungle"] .theme-backdrop:before,#frame[data-theme="jungle"] .theme-backdrop:after{border-radius:46% 54% 63% 37%;border-style:dashed}
+#frame[data-theme="mystery"] .theme-backdrop:before,#frame[data-theme="mystery"] .theme-backdrop:after{border-radius:25%;transform:translate(-50%,-50%) rotate(45deg) scale(.75)}
+.stage-light{position:absolute;left:50%;top:405px;width:760px;height:650px;transform:translateX(-50%);pointer-events:none;z-index:0;background:radial-gradient(ellipse, color-mix(in srgb,var(--accent-two) 18%,transparent),transparent 68%);filter:blur(12px)}
+.particle-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.particle{position:absolute;left:var(--x);top:var(--y);font-size:calc(26px * var(--scale));color:var(--accent);opacity:var(--alpha);text-shadow:0 0 18px var(--accent);animation:particle-drift var(--duration) ease-in-out var(--delay) infinite alternate;will-change:transform,opacity}
+.scene-burst{position:absolute;left:50%;top:700px;width:10px;height:10px;transform:translate(-50%,-50%);pointer-events:none;z-index:2;opacity:0}
+.scene-burst:before,.scene-burst:after{content:"";position:absolute;inset:-150px;border:4px solid var(--accent);border-radius:50%;opacity:0}
+.scene-burst:after{inset:-210px;border-color:var(--accent-two)}
+.scene-burst.burst-active{animation:burst-flash .8s ease-out}
+.scene-burst.burst-active:before{animation:burst-ring .85s ease-out}
+.scene-burst.burst-active:after{animation:burst-ring .95s .05s ease-out}
+.scene-burst[data-kind="cta"]{--accent:#ffe17b;--accent-two:#8fffd0}
+.scene-burst[data-kind="intro"]{--accent:#ffcf70;--accent-two:#83dfff}
+.scene-burst[data-kind="outro"]{--accent:#c8a8ff;--accent-two:#7ce8dc}
+#character{perspective:1000px;transform-style:preserve-3d}
+#character svg{overflow:visible;filter:drop-shadow(0 9px 0 #07152b22)}
+#character .character-body{transform-style:preserve-3d;filter:drop-shadow(0 8px 5px #07152b22)}
+#character .head,#character .screen,#character .brain-lobe,#character .cap{transform-box:fill-box;transform-origin:50% 70%;animation:head-life 5.6s ease-in-out infinite}
+#character .head{filter:drop-shadow(0 5px 0 #17284a44)}
+#character .coat,#character .body-core,#character .hood{filter:drop-shadow(0 7px 0 #17284a30)}
+#character .eye-white{transition:transform .22s ease}
+#character .pupil{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#character .arm-left,#character .arm-right{transform-box:fill-box;transform-origin:50% 12%}
+#character[data-gesture="idle"] .arm-left{animation:arm-idle-left 3.8s ease-in-out infinite}
+#character[data-gesture="idle"] .arm-right{animation:arm-idle-right 4.2s ease-in-out infinite}
+#character[data-gesture="think"] .head{animation:head-think 1.8s ease-in-out infinite}
+#character[data-gesture="shrug"] .character-body{animation:body-shrug .7s ease-in-out 1}
+#character[data-gesture="point"] .character-body{animation:body-point .65s ease-out 1}
+#character[data-gesture="cheer"] .head{animation:head-cheer .45s ease-in-out infinite alternate}
+#character[data-expression="curious"] .brow-left{transform:translateY(-11px) rotate(-14deg)}
+#character[data-expression="curious"] .brow-right{transform:translateY(3px) rotate(7deg)}
+#character[data-expression="focused"] .pupil{transform:translateY(5px) scale(.9)}
+#character[data-expression="focused"] .brow{transform:translateY(4px)}
+#character[data-expression="curious"] .pupil{transform:translate(6px,-2px)}
+#character[data-expression="curious"] .mouth-smile{display:block}
+#character[data-expression="curious"] .mouth-flat{display:none}
+#character[data-expression="focused"] .mouth-flat{display:block}
+#character[data-expression="focused"] .mouth-smile{display:none}
+#character[data-character="brainy"] .brain-line{filter:drop-shadow(0 0 5px #fff5)}
+#character[data-character="glitch"] .chest-light{animation:robot-lights 1.6s ease-in-out infinite alternate}
+#character[data-character="glitch"] .light-two{animation-delay:.25s}
+#character[data-character="glitch"] .light-three{animation-delay:.5s}
+#character[data-character="detective"] .magnifier-glass{filter:drop-shadow(0 0 9px #b9f4f2aa)}
+#frame[data-phase="countdown"] .challenge-card{animation:card-focus .6s ease-out}
+#frame[data-phase="countdown"] .timer-ring{animation:urgent-pulse .55s ease-in-out infinite alternate}
+#frame[data-phase="cta"] .challenge-card{border-color:var(--accent-two);box-shadow:0 24px 70px #02081788,0 0 38px color-mix(in srgb,var(--accent-two) 35%,transparent)}
+.category-label{background:var(--accent);box-shadow:0 6px 0 color-mix(in srgb,var(--accent) 58%,#6c4422)}
+.visual-token{display:inline-block;animation:token-arrive .42s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--token-index) * 35ms);text-shadow:0 0 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+.grid-cell{animation-delay:calc(var(--cell-index) * 24ms)}
+#frame[data-theme="space"] .visual-token{filter:drop-shadow(0 0 12px #b6a6ff)}
+#frame[data-theme="jungle"] .visual-token{filter:drop-shadow(0 0 12px #a3f4a8)}
+#frame[data-theme="mystery"] .visual-token{filter:drop-shadow(0 0 12px #e5a8ff)}
+.cta-card{position:relative;margin-top:0;border-radius:32px;padding:22px 28px 24px;text-align:center;background:linear-gradient(135deg,#1d765f,#194c72 65%,#443b83);border:3px solid #a2f4d1;box-shadow:0 0 42px #64f0c355,0 12px 30px #02081788;animation:cta-card-pop .65s cubic-bezier(.18,1.4,.35,1) both;z-index:4}
+.cta-kicker{font-size:17px;font-weight:1000;letter-spacing:5px;color:#c5ffe7}
+.cta-main{font-size:43px;line-height:1.08;font-weight:1000;margin:9px 0 7px;color:#fff;text-shadow:0 4px 18px #07152b88}
+.cta-sub{font-size:23px;font-weight:800;color:#e5fff4}
+.cta-foot{margin-top:13px;font-size:14px;font-weight:1000;letter-spacing:3px;color:#b7d5ff}
+.option{animation:option-enter .42s cubic-bezier(.2,1.45,.4,1) both;animation-delay:calc(var(--option-index,0) * 95ms)}
+.timer-ring{border-color:var(--accent);box-shadow:0 0 32px color-mix(in srgb,var(--accent) 38%,transparent)}
+.timer-ring[data-urgent="true"]{border-color:#ff737d}
+@keyframes particle-drift{0%{transform:translate3d(-8px,14px,0) rotate(-12deg) scale(.8);opacity:calc(var(--alpha) * .55)}100%{transform:translate3d(14px,-24px,0) rotate(22deg) scale(1.15);opacity:var(--alpha)}}
+@keyframes burst-flash{0%{opacity:0}18%{opacity:.9}100%{opacity:0}}
+@keyframes burst-ring{0%{opacity:.85;transform:scale(.15)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes head-life{0%,100%{transform:rotate(0deg) translateY(0)}22%{transform:rotate(-1.2deg) translateY(-2px)}55%{transform:rotate(1deg) translateY(1px)}}
+@keyframes head-think{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes head-cheer{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-4px)}}
+@keyframes arm-idle-left{0%,100%{transform:rotate(1deg)}50%{transform:rotate(-4deg)}}
+@keyframes arm-idle-right{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(4deg)}}
+@keyframes body-shrug{0%,100%{transform:translateY(0)}35%{transform:translateY(-7px) rotate(-1deg)}70%{transform:translateY(1px) rotate(1deg)}}
+@keyframes body-point{0%,100%{transform:translateX(0)}35%{transform:translateX(-5px) rotate(-1deg)}}
+@keyframes robot-lights{from{opacity:.55;filter:drop-shadow(0 0 2px currentColor)}to{opacity:1;filter:drop-shadow(0 0 8px currentColor)}}
+@keyframes token-arrive{from{opacity:0;transform:translateY(15px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes card-focus{0%{transform:scale(1)}45%{transform:scale(1.012)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.particle,.scene-burst,.theme-backdrop,.stage-light{animation:none!important}}
+
+#speech{border-color:#ffe29b;box-shadow:0 16px 38px #02071488,0 0 18px #ffda7a55}
+#speech.speaking{animation:bubble-talk .32s ease-in-out infinite alternate}
+#frame[data-phase="countdown"] #timer{animation:count-number .8s ease-in-out infinite alternate}
+#frame[data-phase="cta"] .cta-card{animation:cta-card-pop .65s cubic-bezier(.18,1.4,.35,1) both}
+@keyframes count-number{from{transform:scale(.92)}to{transform:scale(1.12)}}
+
+
+/* Phase 5 — richer character acting and audience interaction */
+#character[data-gesture="enter"]{animation:character-enter .72s cubic-bezier(.16,1.35,.35,1) both}
+#character[data-gesture="walk"]{animation:character-walk .72s ease-in-out infinite}
+#character[data-gesture="walk"] .arm-left{animation:arm-walk-left .36s ease-in-out infinite alternate}
+#character[data-gesture="walk"] .arm-right{animation:arm-walk-right .36s ease-in-out infinite alternate}
+#character[data-gesture="glance-left"] .pupil{transform:translateX(-7px)}
+#character[data-gesture="glance-right"] .pupil{transform:translateX(7px)}
+#character[data-gesture="lean-in"]{animation:character-lean-in .62s cubic-bezier(.2,.9,.3,1) both}
+#character[data-gesture="lean-in"] .head{transform:rotate(-3deg) translateY(5px)}
+#character[data-gesture="surprise"]{animation:character-surprise .48s cubic-bezier(.2,1.5,.4,1) both}
+#character[data-gesture="surprise"] .arm-left{animation:surprise-left .45s ease-out both}
+#character[data-gesture="surprise"] .arm-right{animation:surprise-right .45s ease-out both}
+#character[data-gesture="jump"]{animation:character-jump .58s cubic-bezier(.2,1.7,.35,1) both}
+#character[data-gesture="laugh"]{animation:character-laugh .34s ease-in-out infinite alternate}
+#character[data-gesture="laugh"] .mouth-open{display:block;animation:mouth-talk-open .22s ease-in-out infinite alternate}
+#character[data-gesture="laugh"] .mouth-smile{display:none}
+#character[data-gesture="laugh"] .arm-left{animation:laugh-arm-left .38s ease-in-out infinite alternate}
+#character[data-gesture="laugh"] .arm-right{animation:laugh-arm-right .38s ease-in-out infinite alternate}
+#character[data-gesture="point"] .arm-right{animation:point-pulse .7s ease-in-out infinite alternate}
+#character[data-gesture="cheer"] .arm-left,#character[data-gesture="cheer"] .arm-right{animation:cheer-arms .42s ease-in-out infinite alternate}
+#character[data-character="detective"][data-gesture="glance-left"] .prop-detective{animation:magnifier-search .42s ease-in-out infinite alternate}
+#character[data-character="detective"][data-gesture="glance-right"] .prop-detective{animation:magnifier-search .42s ease-in-out infinite alternate-reverse}
+#character[data-character="glitch"][data-gesture="surprise"] .antenna-light{animation:robot-alert .18s ease-in-out infinite alternate}
+#character[data-character="glitch"][data-gesture="jump"] .chest-light{animation:robot-lights .16s ease-in-out infinite alternate}
+#character[data-expression="surprised"] .eye-white{transform:scale(1.14)}
+#character[data-expression="happy"] .eye-white{transform:scaleY(.82)}
+#character[data-expression="focused"] .brow-left,#character[data-expression="focused"] .brow-right{transform:translateY(5px)}
+#cta-card{transform-origin:50% 50%}
+#cta-card .cta-sub{animation:cta-text-pulse 1.2s ease-in-out infinite alternate}
+#frame[data-phase="cta"] .challenge-card{opacity:.92}
+#frame[data-phase="cta"] .host-area{filter:drop-shadow(0 0 20px #78f0c455)}
+@keyframes character-enter{0%{opacity:0;transform:translateX(-100px) translateY(45px) scale(.76) rotate(-8deg)}70%{opacity:1;transform:translateX(10px) translateY(-10px) scale(1.04) rotate(3deg)}100%{opacity:1;transform:translateX(0) translateY(0) scale(1) rotate(0)}}
+@keyframes character-walk{0%,100%{transform:translateY(0) translateX(-4px) rotate(-1deg)}50%{transform:translateY(-7px) translateX(4px) rotate(1deg)}}
+@keyframes arm-walk-left{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
+@keyframes arm-walk-right{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes character-lean-in{0%{transform:translateY(0) scale(1)}100%{transform:translateY(9px) scale(1.055)}}
+@keyframes character-surprise{0%{transform:scale(1)}45%{transform:scale(1.09) translateY(-12px)}100%{transform:scale(1) translateY(0)}}
+@keyframes surprise-left{from{transform:rotate(0)}to{transform:rotate(-48deg) translate(-10px,-16px)}}
+@keyframes surprise-right{from{transform:rotate(0)}to{transform:rotate(48deg) translate(10px,-16px)}}
+@keyframes character-jump{0%{transform:translateY(0) scale(1)}42%{transform:translateY(-48px) scale(1.045)}72%{transform:translateY(4px) scale(.98)}100%{transform:translateY(0) scale(1)}}
+@keyframes character-laugh{0%{transform:rotate(-2deg) translateY(0)}100%{transform:rotate(2deg) translateY(-8px)}}
+@keyframes laugh-arm-left{from{transform:rotate(-12deg)}to{transform:rotate(-30deg)}}
+@keyframes laugh-arm-right{from{transform:rotate(12deg)}to{transform:rotate(30deg)}}
+@keyframes point-pulse{from{transform:rotate(-34deg) translateY(-10px)}to{transform:rotate(-43deg) translateY(-17px)}}
+@keyframes cheer-arms{from{transform:rotate(34deg) translateY(-9px)}to{transform:rotate(48deg) translateY(-22px)}}
+@keyframes robot-alert{from{filter:drop-shadow(0 0 2px #ff526f);opacity:.65}to{filter:drop-shadow(0 0 14px #ff526f);opacity:1}}
+@keyframes cta-text-pulse{from{transform:scale(1);opacity:.86}to{transform:scale(1.035);opacity:1}}
+
+
+/* =========================================================
+   PHASE 6 — PREMIUM CARTOON PRODUCTION ENGINE
+   Offline SVG environments, layered depth and material pass
+   ========================================================= */
+#frame[data-production="phase6"]{
+  background-image:
+    radial-gradient(ellipse at 50% 23%,color-mix(in srgb,var(--accent-two) 20%,transparent),transparent 38%),
+    radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 42%),
+    linear-gradient(180deg,var(--world-a,#315d96),var(--world-b,#152d55) 42%,var(--world-c,#09152e));
+}
+.environment-layer{
+  position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  opacity:.82;perspective:1000px;transform-style:preserve-3d;
+}
+.world-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.world-far{opacity:.52;transform-origin:50% 50%;animation:world-far-drift 18s ease-in-out infinite alternate}
+.world-mid{opacity:.74;transform-origin:50% 50%}
+.world-near{opacity:.58}
+.world-float{animation:world-object-float 9s ease-in-out infinite alternate}
+.world-leaf-sway{animation:world-leaf-sway 8s ease-in-out infinite alternate}
+#frame[data-theme="space"] .environment-layer{opacity:.9}
+#frame[data-theme="jungle"] .environment-layer{opacity:.76}
+#frame[data-theme="mystery"] .environment-layer{opacity:.84}
+.stage-platform{
+  position:absolute;z-index:1;left:50%;bottom:8px;width:560px;height:110px;
+  transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent-two) 30%,transparent),transparent 65%);
+  filter:drop-shadow(0 16px 22px #02081788);pointer-events:none;
+}
+.stage-platform:before,.stage-platform:after,.stage-platform span,.stage-platform i{
+  content:"";position:absolute;left:50%;top:50%;border-radius:50%;
+  transform:translate(-50%,-50%) rotateX(66deg);
+}
+.stage-platform:before{width:500px;height:145px;background:linear-gradient(180deg,#ffffff20,#06142b88);border:3px solid color-mix(in srgb,var(--accent-two) 60%,transparent);box-shadow:0 0 36px color-mix(in srgb,var(--accent-two) 30%,transparent),inset 0 0 32px #d5f5ff22}
+.stage-platform:after{width:420px;height:110px;border:3px solid color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:inset 0 0 24px color-mix(in srgb,var(--accent) 16%,transparent)}
+.stage-platform span{width:330px;height:82px;border:2px dashed #ffffff45;animation:platform-spin 18s linear infinite}
+.stage-platform i{width:230px;height:54px;background:radial-gradient(ellipse,#d7faff30,transparent 70%);filter:blur(8px)}
+#character{z-index:2;filter:drop-shadow(0 30px 24px #02071480) drop-shadow(0 0 22px color-mix(in srgb,var(--accent-two) 22%,transparent))}
+#character svg{filter:drop-shadow(0 12px 0 #07152b22) drop-shadow(0 0 16px #c8eaff16)}
+#character .character-body{filter:drop-shadow(0 10px 7px #07152b33)}
+#character .phase6-material-pass{opacity:.9;mix-blend-mode:screen}
+#character .material-face-gloss{filter:blur(2px);animation:material-gloss 6s ease-in-out infinite alternate}
+#character .material-body-gloss{opacity:.52;filter:blur(2px)}
+#character .eye-white{filter:drop-shadow(0 2px 0 #1a2a4938)}
+#character .eye-glint{filter:drop-shadow(0 0 4px #fff)}
+#character .shoe{filter:drop-shadow(0 5px 0 #17284a55)}
+#character .hand{filter:drop-shadow(0 3px 0 #17284a44)}
+#character[data-material="premium-2.5d"]{transform-style:preserve-3d}
+#character[data-material="premium-2.5d"] .head{filter:drop-shadow(0 8px 0 #17284a38) drop-shadow(0 0 12px #fff2)}
+#character[data-material="premium-2.5d"] .coat,
+#character[data-material="premium-2.5d"] .body-core,
+#character[data-material="premium-2.5d"] .hood,
+#character[data-material="premium-2.5d"] .screen{filter:drop-shadow(0 9px 0 #17284a35)}
+.puzzle-prop{
+  position:absolute;right:24px;top:12px;width:94px;height:82px;z-index:1;
+  display:grid;place-items:center;opacity:.88;pointer-events:none;
+  filter:drop-shadow(0 12px 12px #02081788);
+  transform:rotate(5deg);animation:puzzle-prop-hover 4.8s ease-in-out infinite;
+}
+.puzzle-prop svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 0 #06152d44)}
+.puzzle-prop:before{content:"";position:absolute;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent-two) 22%,transparent),transparent 70%);filter:blur(8px);z-index:-1}
+.category-label{position:relative;z-index:2;max-width:calc(100% - 108px)}
+.challenge-card{overflow:hidden;isolation:isolate;background:linear-gradient(145deg,#274b79f5,#142847f7);border-color:color-mix(in srgb,var(--accent-two) 48%,#6489bf);box-shadow:0 28px 76px #02081799,inset 0 2px 0 #ffffff1a,inset 0 -12px 24px #06152c55}
+.challenge-card:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,#ffffff0c 0%,transparent 26%,transparent 70%,#9deaff0a 100%)}
+.category-label{box-shadow:0 7px 0 #a96b36,0 12px 24px #02081755,inset 0 2px 0 #fff9}
+.option{
+  position:relative;overflow:hidden;
+  background:linear-gradient(155deg,#365c8d 0%,#25446f 48%,#1b345a 100%);
+  box-shadow:0 8px 0 #0c1e39,0 15px 24px #02081755,inset 0 2px 0 #ffffff20,inset 0 -4px 8px #071a3555;
+  transform:translateZ(0);transition:transform .24s ease,filter .24s ease;
+}
+.option:before{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(180deg,#ffffff1c,transparent);pointer-events:none}
+.option:nth-child(2n){background:linear-gradient(155deg,#405a91 0%,#2a416d 50%,#1b3156 100%)}
+.option:nth-child(3n){background:linear-gradient(155deg,#356b7b 0%,#244e68 52%,#18394e 100%)}
+.visual-token{display:inline-block;filter:drop-shadow(0 7px 5px #02081755);transform:translateZ(16px);animation:token-float 3.8s ease-in-out infinite alternate}
+.visual-token:nth-child(2n){animation-delay:-1.1s}
+.visual-token:nth-child(3n){animation-delay:-2.2s}
+.grid-cell{
+  background:linear-gradient(145deg,#3b6497,#25466f 55%,#1a3459);
+  box-shadow:inset 0 3px 0 #ffffff22,inset 0 -5px 0 #0b203e,0 8px 0 #102443,0 14px 18px #02081755;
+  border-color:color-mix(in srgb,var(--accent-two) 36%,#6688bb);
+  transform:perspective(500px) rotateX(2deg);
+}
+.timer-ring{box-shadow:0 12px 0 #0b1e3c,0 20px 35px #02081777,inset 0 4px 0 #ffffff22,inset 0 -8px 16px #08172d66}
+.cta-card{background:linear-gradient(145deg,#284d7b,#132c4d);box-shadow:0 22px 65px #020817aa,inset 0 3px 0 #ffffff22,inset 0 -10px 24px #07152b77}
+#frame[data-theme="neon-lab"] .stage-platform:before{box-shadow:0 0 42px #4ceaff44,inset 0 0 32px #5ceaff22}
+#frame[data-theme="space"] .stage-platform:before{box-shadow:0 0 42px #a88aff55,inset 0 0 32px #a88aff22}
+#frame[data-theme="jungle"] .stage-platform:before{box-shadow:0 0 42px #83e9a755,inset 0 0 32px #83e9a722}
+#frame[data-theme="mystery"] .stage-platform:before{box-shadow:0 0 42px #e4b3ff55,inset 0 0 32px #e4b3ff22}
+#frame[data-kind="riddle"] .puzzle-prop{transform:rotate(-4deg)}
+#frame[data-kind="spatial"] .puzzle-prop{transform:rotate(0)}
+#frame[data-kind="count"] .puzzle-prop{animation-duration:3.4s}
+@keyframes world-far-drift{0%{transform:translate3d(-7px,0,0) scale(1)}100%{transform:translate3d(7px,-9px,0) scale(1.012)}}
+@keyframes world-object-float{0%{transform:translate3d(0,0,0) rotate(-1deg)}100%{transform:translate3d(0,-18px,0) rotate(2deg)}}
+@keyframes world-leaf-sway{0%{transform:rotate(-.6deg)}100%{transform:rotate(.8deg)}}
+@keyframes platform-spin{from{transform:translate(-50%,-50%) rotateX(66deg) rotateZ(0)}to{transform:translate(-50%,-50%) rotateX(66deg) rotateZ(360deg)}}
+@keyframes puzzle-prop-hover{0%,100%{translate:0 0;rotate:4deg}50%{translate:0 -9px;rotate:-3deg}}
+@keyframes material-gloss{0%{opacity:.35;transform:translateX(-3px)}100%{opacity:.8;transform:translateX(5px)}}
+@keyframes token-float{0%{transform:translateY(2px) rotate(-1deg)}100%{transform:translateY(-6px) rotate(1deg)}}
+
+</style>
+</head>
+<body>
+  <main id="frame" data-phase="intro" data-theme="neon-lab">
+    <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+    <div class="theme-backdrop" id="theme-backdrop" aria-hidden="true"></div>
+    <div class="environment-layer" id="environment-layer" aria-hidden="true"></div>
+    <div class="particle-layer" id="particle-layer" aria-hidden="true"></div>
+    <div class="scene-burst" id="scene-burst" aria-hidden="true"></div>
+    <div class="stage-light" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand-mark">BA</div>
+      <div><div class="brand-name">BRAIN ARENA</div><div class="brand-sub">DAILY IQ CHALLENGE</div></div>
+      <div class="episode-pill" id="episode-label">EPISODE 01</div>
+    </header>
+    <section class="host-area">
+      <div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
+      <div class="spark spark-three">✧</div><div class="spark spark-four">✦</div>
+      <div class="stage-platform" id="stage-platform" aria-hidden="true"><span></span><i></i></div>
+      <div id="character" class="character" data-character="professor" data-expression="excited" data-gesture="wave"></div>
+      <div class="speech-bubble" id="speech">Hey, brain champions! Ready?</div>
+      <div class="character-nameplate" id="character-nameplate">
+        <div class="character-name" id="character-name">Professor Pixel</div>
+        <div class="character-role" id="character-role">THE PUZZLE MASTER</div>
+      </div>
+    </section>
+    <section class="challenge-card">
+      <div class="puzzle-prop" id="puzzle-prop" aria-hidden="true"></div>
+      <div class="category-label" id="category">MATH & NUMBER PUZZLES</div>
+      <h1 id="prompt">What number comes next?</h1>
+      <div id="visual" class="visual-sequence">2 • 6 • 12 • 20 • ?</div>
+      <div id="grid" class="visual-grid hidden"></div>
+      <div class="options" id="options"></div>
+    </section>
+    <section class="timer-section">
+      <div class="timer-caption" id="timer-caption">YOU HAVE 5 SECONDS</div>
+      <div class="timer-ring" id="timer-ring"><div id="timer">5</div></div>
+    </section>
+    <section class="cta-card hidden" id="cta-card">
+      <div class="cta-kicker">TIME'S UP!</div>
+      <div class="cta-main">WHAT'S YOUR ANSWER?</div>
+      <div class="cta-sub" id="cta-sub">Choose A, B, C or D and comment below!</div>
+      <div class="cta-foot">NO SPOILERS · CHALLENGE A FRIEND</div>
+    </section>
+    <footer class="footer">
+      <div class="footer-line"></div>
+      <div id="footer-copy">WELCOME TO BRAIN ARENA</div>
+      <div class="footer-progress"><div id="progress"></div></div>
+    </footer>
+  </main>
+  <script>window.BRAIN_ARENA_TIMELINE={"duration":25,"phases":[{"name":"intro","start":0,"end":2.1,"expression":"excited","gesture":"wave","speech":"Ready, brain champs?","footer":"WELCOME TO BRAIN ARENA","talking":false},{"name":"think","start":2.1,"end":7,"expression":"thinking","gesture":"think","speech":"Look closely. Spot the clue!","footer":"STUDY THE PUZZLE","talking":false},{"name":"wonder","start":7,"end":9,"expression":"confused","gesture":"shrug","speech":"What's your guess?","footer":"MAKE YOUR CHOICE","talking":false},{"name":"countdown","start":9,"end":15,"expression":"surprised","gesture":"point","speech":"Five! Four! Three! Two! One!","footer":"5 SECONDS LEFT","talking":false},{"name":"cta","start":15,"end":20,"expression":"happy","gesture":"cheer","speech":"Time's up! Comment below!","footer":"COMMENT YOUR ANSWER BELOW","talking":false},{"name":"outro","start":20,"end":25,"expression":"excited","gesture":"wave","speech":"Challenge a friend! See you soon!","footer":"CHALLENGE A FRIEND","talking":false}],"voiceLines":[{"start":0.18,"end":1.95,"text":"Ready, brain champs?","speaker":"character"},{"start":2.25,"end":4.55,"text":"Look closely. follow the rotating arrows!","speaker":"character"},{"start":7.12,"end":8.55,"text":"What's your guess?","speaker":"character"},{"start":9.05,"end":9.65,"text":"Five!","speaker":"character"},{"start":10.05,"end":10.65,"text":"Four!","speaker":"character"},{"start":11.05,"end":11.65,"text":"Three!","speaker":"character"},{"start":12.05,"end":12.65,"text":"Two!","speaker":"character"},{"start":13.05,"end":13.65,"text":"One!","speaker":"character"},{"start":15.22,"end":18.85,"text":"Time's up! Choose A, B, C or D and comment below!","speaker":"character"},{"start":20.22,"end":23.45,"text":"Challenge a friend! See you soon!","speaker":"character"}],"audioCues":[{"time":0.04,"type":"intro_whoosh"},{"time":0.22,"type":"intro"},{"time":0.75,"type":"popup"},{"time":1.38,"type":"sparkle"},{"time":1.82,"type":"pop"},{"time":2.08,"type":"puzzle_whoosh"},{"time":2.34,"type":"popup"},{"time":2.72,"type":"option_pop"},{"time":2.98,"type":"option_pop"},{"time":3.24,"type":"option_pop"},{"time":3.5,"type":"option_pop"},{"time":4.18,"type":"sparkle"},{"time":5.35,"type":"popup"},{"time":6.45,"type":"pop"},{"time":7.1,"type":"thinking"},{"time":7.75,"type":"popup"},{"time":8.42,"type":"sparkle"},{"time":9.04,"type":"countdown_tick"},{"time":10.04,"type":"countdown_tick"},{"time":11.04,"type":"countdown_tick"},{"time":12.04,"type":"countdown_tick"},{"time":13.04,"type":"countdown_tick"},{"time":14.04,"type":"final_tick"},{"time":15.02,"type":"cta_whoosh"},{"time":15.25,"type":"cta_pop"},{"time":16.15,"type":"sparkle"},{"time":17.3,"type":"popup"},{"time":18.5,"type":"pop"},{"time":20.1,"type":"outro_whoosh"},{"time":20.25,"type":"outro"},{"time":21.25,"type":"popup"},{"time":22.15,"type":"sparkle"},{"time":23.4,"type":"pop"},{"time":24.3,"type":"end_chime"}],"actingCues":[{"start":0.0,"end":0.65,"gesture":"enter","expression":"excited"},{"start":0.65,"end":2.1,"gesture":"wave","expression":"happy"},{"start":2.1,"end":3.45,"gesture":"think","expression":"thinking"},{"start":3.45,"end":4.2,"gesture":"glance-left","expression":"curious"},{"start":4.2,"end":5.05,"gesture":"glance-right","expression":"curious"},{"start":5.05,"end":7.0,"gesture":"lean-in","expression":"focused"},{"start":7.0,"end":8.15,"gesture":"shrug","expression":"confused"},{"start":8.15,"end":9.0,"gesture":"surprise","expression":"surprised"},{"start":9.0,"end":14.0,"gesture":"point","expression":"surprised"},{"start":14.0,"end":15.0,"gesture":"jump","expression":"excited"},{"start":15.0,"end":17.4,"gesture":"cheer","expression":"happy"},{"start":17.4,"end":20.0,"gesture":"laugh","expression":"happy"},{"start":20.0,"end":23.2,"gesture":"wave","expression":"excited"},{"start":23.2,"end":25.0,"gesture":"jump","expression":"happy"}]};</script>
+<script>
+(() => {
+  "use strict";
+
+  const SCENES = {
+    "neon-lab": `
+      <svg class="world-svg world-lab" viewBox="0 0 1080 1920" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="lab-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8eeaff" stop-opacity=".35"/><stop offset="1" stop-color="#7c6cff" stop-opacity=".04"/></linearGradient>
+          <linearGradient id="lab-floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#65dfff" stop-opacity=".22"/><stop offset="1" stop-color="#65dfff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g class="world-far">
+          <path d="M0 470 L150 350 L250 470 M830 470 L930 350 L1080 470" fill="none" stroke="#8feaff" stroke-opacity=".16" stroke-width="10"/>
+          <rect x="35" y="560" width="150" height="300" rx="24" fill="url(#lab-glass)" stroke="#80e7ff" stroke-opacity=".22" stroke-width="5"/>
+          <rect x="895" y="540" width="150" height="320" rx="24" fill="url(#lab-glass)" stroke="#a69bff" stroke-opacity=".22" stroke-width="5"/>
+          <path d="M72 650 H148 M72 710 H148 M932 650 H1008 M932 710 H1008" stroke="#9eeeff" stroke-opacity=".4" stroke-width="8" stroke-linecap="round"/>
+        </g>
+        <g class="world-mid">
+          <circle cx="540" cy="700" r="360" fill="none" stroke="#5de5ff" stroke-opacity=".12" stroke-width="7"/>
+          <circle cx="540" cy="700" r="310" fill="none" stroke="#c19bff" stroke-opacity=".13" stroke-width="3" stroke-dasharray="14 26"/>
+          <path d="M0 1260 Q270 1180 540 1260 T1080 1260 V1920 H0Z" fill="url(#lab-floor)"/>
+          <g class="world-float">
+            <rect x="80" y="1020" width="86" height="86" rx="18" fill="#8ceeff" fill-opacity=".12" stroke="#8ceeff" stroke-opacity=".4" stroke-width="5" transform="rotate(18 123 1063)"/>
+            <path d="M950 1040 l42 -72 42 72 -42 72Z" fill="#b79cff" fill-opacity=".16" stroke="#b79cff" stroke-opacity=".45" stroke-width="5"/>
+          </g>
+        </g>
+        <g class="world-near">
+          <path d="M0 1500 Q270 1440 540 1500 T1080 1500" fill="none" stroke="#8beaff" stroke-opacity=".13" stroke-width="5"/>
+          <path d="M0 1600 Q270 1540 540 1600 T1080 1600" fill="none" stroke="#8beaff" stroke-opacity=".1" stroke-width="4"/>
+          <path d="M180 1920 L430 1460 M400 1920 L500 1460 M680 1920 L580 1460 M900 1920 L650 1460" stroke="#8beaff" stroke-opacity=".08" stroke-width="4"/>
+        </g>
+      </svg>`,
+    "space": `
+      <svg class="world-svg world-space" viewBox="0 0 1080 1920" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="space-planet"><stop stop-color="#ffe4a0"/><stop offset=".48" stop-color="#a47cff"/><stop offset="1" stop-color="#483d9a"/></radialGradient>
+          <radialGradient id="space-nebula"><stop stop-color="#9e80ff" stop-opacity=".25"/><stop offset="1" stop-color="#9e80ff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g class="world-far">
+          <ellipse cx="220" cy="720" rx="360" ry="440" fill="url(#space-nebula)"/>
+          <ellipse cx="920" cy="1080" rx="360" ry="480" fill="url(#space-nebula)"/>
+          <g fill="#fff4d8" opacity=".6">
+            <circle cx="95" cy="330" r="5"/><circle cx="330" cy="250" r="4"/><circle cx="820" cy="310" r="6"/><circle cx="980" cy="520" r="4"/><circle cx="160" cy="1140" r="4"/><circle cx="940" cy="1380" r="5"/>
+          </g>
+        </g>
+        <g class="world-mid world-float">
+          <circle cx="140" cy="910" r="92" fill="url(#space-planet)"/>
+          <path d="M40 910 Q140 850 240 910" fill="none" stroke="#e2c7ff" stroke-opacity=".55" stroke-width="10"/>
+          <ellipse cx="930" cy="710" rx="150" ry="48" fill="none" stroke="#9ceaff" stroke-opacity=".48" stroke-width="12" transform="rotate(-18 930 710)"/>
+          <circle cx="930" cy="710" r="74" fill="url(#space-planet)"/>
+          <path d="M770 1220 Q900 1150 1030 1220" fill="none" stroke="#b4a3ff" stroke-opacity=".25" stroke-width="8"/>
+        </g>
+        <g class="world-near">
+          <path d="M0 1630 Q260 1500 520 1630 T1080 1630 V1920 H0Z" fill="#181e50" fill-opacity=".38"/>
+          <path d="M0 1700 Q280 1590 560 1700 T1080 1700" fill="none" stroke="#8e8aff" stroke-opacity=".18" stroke-width="5"/>
+        </g>
+      </svg>`,
+    "jungle": `
+      <svg class="world-svg world-jungle" viewBox="0 0 1080 1920" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="leaf-grad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8be7a4" stop-opacity=".42"/><stop offset="1" stop-color="#1a765e" stop-opacity=".12"/></linearGradient></defs>
+        <g class="world-far">
+          <path d="M0 480 Q180 320 350 520 T700 490 T1080 500" fill="none" stroke="#a1e7a8" stroke-opacity=".25" stroke-width="18"/>
+          <path d="M90 0 Q140 250 60 500 M980 0 Q900 260 1030 560" fill="none" stroke="#76d79b" stroke-opacity=".28" stroke-width="16"/>
+          <path d="M0 1350 Q240 1120 470 1360 T1080 1320 V1920 H0Z" fill="#103f43" fill-opacity=".32"/>
+        </g>
+        <g class="world-mid world-leaf-sway">
+          <path d="M0 650 Q180 500 220 760 Q100 850 0 650Z" fill="url(#leaf-grad)" stroke="#9ce9a5" stroke-opacity=".35" stroke-width="5"/>
+          <path d="M1080 630 Q900 490 860 760 Q980 850 1080 630Z" fill="url(#leaf-grad)" stroke="#9ce9a5" stroke-opacity=".35" stroke-width="5"/>
+          <path d="M0 1040 Q160 850 250 1100 Q110 1220 0 1040Z" fill="url(#leaf-grad)" stroke="#9ce9a5" stroke-opacity=".3" stroke-width="5"/>
+          <path d="M1080 1040 Q920 850 830 1100 Q970 1220 1080 1040Z" fill="url(#leaf-grad)" stroke="#9ce9a5" stroke-opacity=".3" stroke-width="5"/>
+          <path d="M0 650 Q110 690 205 775 M1080 630 Q970 690 875 775 M0 1040 Q120 1080 230 1120 M1080 1040 Q960 1080 850 1120" fill="none" stroke="#b5f0b0" stroke-opacity=".35" stroke-width="6"/>
+        </g>
+        <g class="world-near">
+          <path d="M0 1710 Q260 1590 540 1710 T1080 1710" fill="none" stroke="#7de0a0" stroke-opacity=".18" stroke-width="7"/>
+          <g fill="#f5d477" opacity=".45"><circle cx="170" cy="880" r="8"/><circle cx="920" cy="960" r="7"/><circle cx="250" cy="1300" r="6"/><circle cx="830" cy="1260" r="8"/></g>
+        </g>
+      </svg>`,
+    "mystery": `
+      <svg class="world-svg world-mystery" viewBox="0 0 1080 1920" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="mystery-crystal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3c4ff" stop-opacity=".5"/><stop offset="1" stop-color="#6c83d9" stop-opacity=".08"/></linearGradient></defs>
+        <g class="world-far">
+          <path d="M150 900 V470 Q150 260 360 260 Q570 260 570 470 V900" fill="none" stroke="#d5a8ff" stroke-opacity=".14" stroke-width="26"/>
+          <path d="M510 900 V550 Q510 380 680 380 Q850 380 850 550 V900" fill="none" stroke="#8ddde5" stroke-opacity=".12" stroke-width="18"/>
+          <path d="M0 1400 L180 1250 L300 1400 M780 1400 L910 1230 L1080 1400" fill="none" stroke="#c5a3ff" stroke-opacity=".15" stroke-width="12"/>
+        </g>
+        <g class="world-mid world-float">
+          <path d="M80 1080 L150 900 L220 1080 L150 1200Z" fill="url(#mystery-crystal)" stroke="#dfb5ff" stroke-opacity=".4" stroke-width="5"/>
+          <path d="M860 1120 L940 900 L1020 1120 L940 1250Z" fill="url(#mystery-crystal)" stroke="#a5e6ed" stroke-opacity=".38" stroke-width="5"/>
+          <circle cx="540" cy="650" r="250" fill="none" stroke="#c49aff" stroke-opacity=".13" stroke-width="6" stroke-dasharray="8 28"/>
+          <circle cx="540" cy="650" r="190" fill="none" stroke="#8de3e7" stroke-opacity=".1" stroke-width="4"/>
+        </g>
+        <g class="world-near">
+          <path d="M0 1690 L220 1580 L350 1690 M730 1690 L860 1570 L1080 1690" fill="none" stroke="#d2a7ff" stroke-opacity=".12" stroke-width="8"/>
+          <g fill="#f2d2ff" opacity=".4"><circle cx="150" cy="1420" r="6"/><circle cx="900" cy="1450" r="6"/><circle cx="350" cy="1120" r="5"/><circle cx="730" cy="1050" r="5"/></g>
+        </g>
+      </svg>`
+  };
+
+  const PROP_SVGS = {
+    number: `<svg viewBox="0 0 160 130"><defs><linearGradient id="prop-num" x2="0" y2="1"><stop stop-color="#ffeaa3"/><stop offset="1" stop-color="#ed9d39"/></linearGradient></defs><path d="M26 34 L80 8 L134 34 L80 60Z" fill="#fff0b2"/><path d="M26 34 V96 L80 124 V60Z" fill="#dc8c36"/><path d="M134 34 V96 L80 124 V60Z" fill="url(#prop-num)"/><path d="M52 48 L80 34 L108 48" stroke="#fff" stroke-opacity=".7" stroke-width="5" fill="none"/></svg>`,
+    visual: `<svg viewBox="0 0 160 130"><circle cx="67" cy="55" r="39" fill="#b6f3ff" fill-opacity=".22" stroke="#b8f4ff" stroke-width="12"/><circle cx="67" cy="55" r="25" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4"/><path d="M96 85 L139 118" stroke="#f2c77d" stroke-width="18" stroke-linecap="round"/><path d="M54 37 Q72 24 86 43" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`,
+    pattern: `<svg viewBox="0 0 160 130"><path d="M28 26 L62 8 L96 26 L62 45Z" fill="#ffdf85"/><path d="M28 26 V65 L62 84 V45Z" fill="#dc934b"/><path d="M96 26 V65 L62 84 V45Z" fill="#ffbd62"/><path d="M80 72 L114 54 L148 72 L114 91Z" fill="#b8a7ff"/><path d="M80 72 V108 L114 126 V91Z" fill="#7663c9"/><path d="M148 72 V108 L114 126 V91Z" fill="#a38cf4"/></svg>`,
+    grid: `<svg viewBox="0 0 160 130"><rect x="22" y="12" width="116" height="106" rx="18" fill="#254c7b" stroke="#b5eaff" stroke-width="6"/><g fill="#7fdcf2"><rect x="38" y="28" width="25" height="25" rx="5"/><rect x="77" y="28" width="25" height="25" rx="5"/><rect x="38" y="67" width="25" height="25" rx="5"/></g><path d="M90 67 L112 92 L132 52" stroke="#ffe18d" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    riddle: `<svg viewBox="0 0 160 130"><path d="M22 26 Q75 10 80 32 V112 Q61 92 22 108Z" fill="#a88be9" stroke="#e7d8ff" stroke-width="5"/><path d="M138 26 Q85 10 80 32 V112 Q99 92 138 108Z" fill="#6c5cae" stroke="#e7d8ff" stroke-width="5"/><path d="M80 32 V112" stroke="#fff" stroke-opacity=".55" stroke-width="4"/><text x="80" y="82" text-anchor="middle" fill="#fff4b5" font-size="58" font-weight="900">?</text></svg>`,
+    logic: `<svg viewBox="0 0 160 130"><path d="M80 12 L91 31 L113 28 L116 50 L137 62 L126 82 L137 102 L114 109 L104 128 L80 116 L56 128 L46 108 L23 101 L34 81 L22 61 L44 49 L47 28 L69 31Z" fill="#8fc4ff" stroke="#dff5ff" stroke-width="5"/><circle cx="80" cy="70" r="28" fill="#234a7d" stroke="#eaf7ff" stroke-width="7"/><circle cx="80" cy="70" r="9" fill="#ffdb7c"/></svg>`,
+    letters: `<svg viewBox="0 0 160 130"><path d="M20 100 L55 20 L90 100Z" fill="#f3a8d7" stroke="#ffe8f7" stroke-width="5"/><path d="M70 100 L105 20 L140 100Z" fill="#9277df" stroke="#e5dbff" stroke-width="5"/><path d="M42 78 H69 M92 78 H119" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`,
+    count: `<svg viewBox="0 0 160 130"><path d="M80 8 L96 52 L144 54 L107 83 L120 126 L80 101 L40 126 L53 83 L16 54 L64 52Z" fill="#ffe17c" stroke="#fff5bf" stroke-width="5"/><circle cx="80" cy="70" r="18" fill="#fff9d7"/></svg>`,
+    spatial: `<svg viewBox="0 0 160 130"><circle cx="80" cy="67" r="52" fill="#203e68" stroke="#a9e8ff" stroke-width="7"/><path d="M80 20 L99 76 L80 67 L61 76Z" fill="#ffcf78"/><path d="M80 114 L61 58 L80 67 L99 58Z" fill="#8fe5ff"/><circle cx="80" cy="67" r="9" fill="#fff"/></svg>`,
+    word: `<svg viewBox="0 0 160 130"><path d="M20 28 Q57 12 80 32 V112 Q52 93 20 108Z" fill="#f1c878" stroke="#fff0bb" stroke-width="5"/><path d="M140 28 Q103 12 80 32 V112 Q108 93 140 108Z" fill="#d99b4c" stroke="#fff0bb" stroke-width="5"/><path d="M80 32 V112" stroke="#fff7d6" stroke-width="4"/><path d="M40 51 H65 M40 68 H65 M95 51 H120 M95 68 H120" stroke="#fff8e2" stroke-width="5" stroke-linecap="round"/></svg>`
+  };
+
+  function renderScene(theme, seed) {
+    const layer = document.getElementById("environment-layer");
+    if (!layer) return;
+    const key = Object.prototype.hasOwnProperty.call(SCENES, theme) ? theme : "neon-lab";
+    layer.dataset.world = key;
+    layer.dataset.seed = String(seed || "brain-arena");
+    layer.innerHTML = SCENES[key];
+    const frame = document.getElementById("frame");
+    if (frame) frame.dataset.production = "phase6";
+  }
+
+  function renderPuzzleProp(kind) {
+    const holder = document.getElementById("puzzle-prop");
+    if (!holder) return;
+    const key = Object.prototype.hasOwnProperty.call(PROP_SVGS, kind) ? kind : "logic";
+    holder.dataset.kind = key;
+    holder.innerHTML = PROP_SVGS[key];
+  }
+
+  function enhanceCharacter(character) {
+    if (!character) return;
+    const svg = character.querySelector("svg");
+    if (!svg || svg.querySelector(".phase6-material-pass")) return;
+    svg.insertAdjacentHTML("beforeend", `
+      <defs>
+        <linearGradient id="phase6-specular" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#fff" stop-opacity=".58"/>
+          <stop offset=".42" stop-color="#fff" stop-opacity=".16"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g class="phase6-material-pass" pointer-events="none">
+        <ellipse class="material-face-gloss" cx="163" cy="145" rx="42" ry="13" transform="rotate(-24 163 145)" fill="url(#phase6-specular)"/>
+        <path class="material-body-gloss" d="M128 315 Q210 278 292 315 Q260 334 210 329 Q160 334 128 315Z" fill="url(#phase6-specular)"/>
+        <path d="M148 410 Q210 430 278 410" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="281" cy="169" r="5" fill="#fff" opacity=".8"/>
+      </g>`);
+    character.dataset.material = "premium-2.5d";
+  }
+
+  window.BRAIN_ARENA_SCENE_ENGINE = Object.freeze({
+    renderScene, renderPuzzleProp, enhanceCharacter,
+    sceneKeys: Object.freeze(Object.keys(SCENES)),
+    propKeys: Object.freeze(Object.keys(PROP_SVGS))
+  });
+})();
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+
+const CHARACTER_META = {
+  professor: { name: "Professor Pixel", role: "THE PUZZLE MASTER", color: "#ffc56b" },
+  brainy: { name: "Brainy", role: "THE PATTERN PRO", color: "#e69bff" },
+  detective: { name: "Detective Dot", role: "THE CLUE FINDER", color: "#73e5d5" },
+  glitch: { name: "Glitch Bot", role: "THE LOGIC ROBOT", color: "#8fb5ff" }
+};
+
+const THEME_META = {
+  "neon-lab": { particles:["✦","＋","●","✧"], className:"neon-lab" },
+  "space": { particles:["✦","✧","·","☄"], className:"space" },
+  "jungle": { particles:["✿","❋","✦","●"], className:"jungle" },
+  "mystery": { particles:["✧","◆","✦","·"], className:"mystery" }
+};
+
+const DEFAULT_TIMELINE = {"duration":25,"phases":[{"name":"intro","start":0,"end":2.1,"expression":"excited","gesture":"wave","speech":"Hey, brain champions! Ready?","footer":"WELCOME TO BRAIN ARENA","talking":false},{"name":"think","start":2.1,"end":7,"expression":"thinking","gesture":"think","speech":"Look closely. Find the hidden clue!","footer":"STUDY THE PUZZLE","talking":false},{"name":"wonder","start":7,"end":9,"expression":"confused","gesture":"shrug","speech":"What's your answer?","footer":"MAKE YOUR CHOICE","talking":false},{"name":"countdown","start":9,"end":15,"expression":"surprised","gesture":"point","speech":"Five! Four! Three! Two! One!","footer":"5 SECONDS LEFT","talking":false},{"name":"cta","start":15,"end":20,"expression":"happy","gesture":"cheer","speech":"Time's up! Comment your answer below!","footer":"COMMENT YOUR ANSWER BELOW","talking":false},{"name":"outro","start":20,"end":25,"expression":"excited","gesture":"wave","speech":"Challenge a friend. See you next time!","footer":"CHALLENGE A FRIEND","talking":false}],"voiceLines":[{"start":0.18,"end":1.95,"text":"Hey, brain champions! Ready?","speaker":"character"},{"start":2.25,"end":4.55,"text":"Look closely. Find the hidden clue!","speaker":"character"},{"start":7.12,"end":8.55,"text":"What's your answer?","speaker":"character"},{"start":9.05,"end":9.65,"text":"Five!","speaker":"character"},{"start":10.05,"end":10.65,"text":"Four!","speaker":"character"},{"start":11.05,"end":11.65,"text":"Three!","speaker":"character"},{"start":12.05,"end":12.65,"text":"Two!","speaker":"character"},{"start":13.05,"end":13.65,"text":"One!","speaker":"character"},{"start":15.22,"end":18.85,"text":"Time's up! Comment your answer below!","speaker":"character"},{"start":20.22,"end":23.45,"text":"Challenge a friend. See you next time!","speaker":"character"}],"audioCues":[{"time":0.04,"type":"intro_whoosh"},{"time":0.22,"type":"intro"},{"time":0.75,"type":"popup"},{"time":1.38,"type":"sparkle"},{"time":1.82,"type":"pop"},{"time":2.08,"type":"puzzle_whoosh"},{"time":2.34,"type":"popup"},{"time":2.72,"type":"option_pop"},{"time":2.98,"type":"option_pop"},{"time":3.24,"type":"option_pop"},{"time":3.5,"type":"option_pop"},{"time":4.18,"type":"sparkle"},{"time":5.35,"type":"popup"},{"time":6.45,"type":"pop"},{"time":7.1,"type":"thinking"},{"time":7.75,"type":"popup"},{"time":8.42,"type":"sparkle"},{"time":9.04,"type":"countdown_tick"},{"time":10.04,"type":"countdown_tick"},{"time":11.04,"type":"countdown_tick"},{"time":12.04,"type":"countdown_tick"},{"time":13.04,"type":"countdown_tick"},{"time":14.04,"type":"final_tick"},{"time":15.02,"type":"cta_whoosh"},{"time":15.25,"type":"cta_pop"},{"time":16.15,"type":"sparkle"},{"time":17.3,"type":"popup"},{"time":18.5,"type":"pop"},{"time":20.1,"type":"outro_whoosh"},{"time":20.25,"type":"outro"},{"time":21.25,"type":"popup"},{"time":22.15,"type":"sparkle"},{"time":23.4,"type":"pop"},{"time":24.3,"type":"end_chime"}]};
+
+const REACTION_BY_KIND = {
+  number: {think:"thinking", wonder:"thinking", countdown:"surprised"},
+  visual: {think:"curious", wonder:"confused", countdown:"surprised"},
+  pattern: {think:"thinking", wonder:"curious", countdown:"surprised"},
+  grid: {think:"focused", wonder:"curious", countdown:"surprised"},
+  riddle: {think:"confused", wonder:"thinking", countdown:"surprised"},
+  logic: {think:"thinking", wonder:"confused", countdown:"surprised"},
+  letters: {think:"focused", wonder:"curious", countdown:"surprised"},
+  count: {think:"curious", wonder:"focused", countdown:"surprised"},
+  spatial: {think:"thinking", wonder:"confused", countdown:"surprised"},
+  word: {think:"curious", wonder:"thinking", countdown:"surprised"}
+};
+
+function seededUnit(seed) {
+  let x = 2166136261;
+  for (const ch of String(seed || "brain-arena")) x = Math.imul(x ^ ch.charCodeAt(0), 16777619);
+  return () => {
+    x += 0x6D2B79F5;
+    let t = x;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildParticles(theme, seed) {
+  const layer = $("particle-layer");
+  layer.innerHTML = "";
+  const meta = THEME_META[theme] || THEME_META["neon-lab"];
+  const rand = seededUnit(seed);
+  for (let i = 0; i < 28; i++) {
+    const particle = document.createElement("span");
+    particle.className = "particle";
+    particle.textContent = meta.particles[Math.floor(rand() * meta.particles.length)];
+    particle.style.setProperty("--x", `${Math.round(rand() * 100)}%`);
+    particle.style.setProperty("--y", `${Math.round(rand() * 100)}%`);
+    particle.style.setProperty("--delay", `${(rand() * -12).toFixed(2)}s`);
+    particle.style.setProperty("--duration", `${(7 + rand() * 10).toFixed(2)}s`);
+    particle.style.setProperty("--scale", `${(.45 + rand() * 1.1).toFixed(2)}`);
+    particle.style.setProperty("--alpha", `${(.18 + rand() * .55).toFixed(2)}`);
+    layer.appendChild(particle);
+  }
+}
+
+function triggerBurst(kind) {
+  const burst = $("scene-burst");
+  burst.dataset.kind = kind || "cta";
+  burst.classList.remove("burst-active");
+  void burst.offsetWidth;
+  burst.classList.add("burst-active");
+}
+
+function expressionFor(kind, phase, fallback) {
+  const reaction = REACTION_BY_KIND[kind] || {};
+  return reaction[phase] || fallback;
+}
+
+function sharedFace({ eyes = "round", mouth = "smile", extra = "" } = {}) {
+  return `
+    <g class="face-features">
+      <g class="brows">
+        <path class="brow brow-left" d="M145 178 Q166 164 185 178"/>
+        <path class="brow brow-right" d="M235 178 Q254 164 275 178"/>
+      </g>
+      <g class="eye eye-left">
+        <ellipse class="eye-white" cx="166" cy="207" rx="21" ry="27"/>
+        <ellipse class="pupil" cx="171" cy="210" rx="10" ry="14"/>
+        <circle class="eye-glint" cx="175" cy="202" r="4"/>
+        <path class="eyelid" d="M145 205 Q166 177 187 205 L187 180 L145 180Z"/>
+      </g>
+      <g class="eye eye-right">
+        <ellipse class="eye-white" cx="254" cy="207" rx="21" ry="27"/>
+        <ellipse class="pupil" cx="259" cy="210" rx="10" ry="14"/>
+        <circle class="eye-glint" cx="263" cy="202" r="4"/>
+        <path class="eyelid" d="M233 205 Q254 177 275 205 L275 180 L233 180Z"/>
+      </g>
+      <ellipse class="blush blush-left" cx="128" cy="245" rx="20" ry="11"/>
+      <ellipse class="blush blush-right" cx="292" cy="245" rx="20" ry="11"/>
+      <path class="mouth mouth-smile" d="M177 255 Q210 286 243 255"/>
+      <ellipse class="mouth mouth-open" cx="210" cy="264" rx="18" ry="24"/>
+      <path class="mouth mouth-flat" d="M185 265 L235 265"/>
+      <path class="mouth mouth-sad" d="M180 275 Q210 247 240 275"/>
+      ${extra}
+    </g>`;
+}
+
+function professorSvg() {
+  return `<svg viewBox="0 0 420 500" role="img" aria-label="Professor Pixel, friendly cartoon puzzle host">
+    <defs>
+      <linearGradient id="prof-coat" x2="0" y2="1"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#b9d7f3"/></linearGradient>
+      <linearGradient id="prof-skin" x2="0" y2="1"><stop stop-color="#ffd9a5"/><stop offset="1" stop-color="#e9a76e"/></linearGradient>
+    </defs>
+    <ellipse class="character-shadow" cx="210" cy="468" rx="112" ry="18"/>
+    <g class="character-body">
+      <path class="leg leg-left" d="M166 394 L155 454 Q154 469 178 469 L203 466 L204 405Z"/>
+      <path class="leg leg-right" d="M246 394 L256 454 Q257 469 233 469 L208 466 L207 405Z"/>
+      <path class="shoe shoe-left" d="M151 450 Q128 453 126 472 Q126 482 190 482 Q204 478 195 462 L177 451Z"/>
+      <path class="shoe shoe-right" d="M259 450 Q282 453 284 472 Q284 482 220 482 Q206 478 215 462 L233 451Z"/>
+      <path class="coat" d="M119 286 Q210 251 301 286 L326 410 Q210 448 94 410Z"/>
+      <path class="coat-panel" d="M178 282 L210 327 L242 282 L228 417 L192 417Z"/>
+      <path class="shirt" d="M183 284 L210 322 L237 284 L228 361 L192 361Z"/>
+      <path class="bowtie" d="M207 326 L184 311 L181 339 L207 337 L233 339 L230 311Z"/>
+      <path class="pocket" d="M119 352 L162 352 L158 389 L119 389Z"/>
+      <path class="pocket-line" d="M126 360 L155 360"/>
+      <g class="arm arm-left">
+        <path class="sleeve" d="M119 294 Q91 303 77 350 L49 379 Q37 394 51 407 Q65 416 78 400 L127 357Z"/>
+        <path class="hand" d="M47 375 Q29 373 27 390 Q24 410 47 414 Q65 414 71 397 L61 383Z"/>
+        <path class="finger" d="M36 390 L20 380 M41 400 L23 398"/>
+      </g>
+      <g class="arm arm-right">
+        <path class="sleeve" d="M301 294 Q329 303 343 350 L370 379 Q382 394 368 407 Q354 416 341 400 L293 357Z"/>
+        <path class="hand" d="M373 375 Q391 373 393 390 Q396 410 373 414 Q355 414 349 397 L359 383Z"/>
+      </g>
+      <path class="neck" d="M185 257 L185 294 Q210 316 235 294 L235 257Z"/>
+      <ellipse class="ear" cx="119" cy="218" rx="18" ry="28"/>
+      <ellipse class="ear" cx="301" cy="218" rx="18" ry="28"/>
+      <path class="head" d="M121 190 Q118 105 210 93 Q302 105 299 190 L287 256 Q271 293 210 296 Q149 293 133 256Z"/>
+      <path class="hair" d="M117 186 Q92 106 164 79 Q211 47 267 78 Q321 105 300 187 Q282 146 253 132 Q219 153 164 132 Q145 150 117 186Z"/>
+      <path class="hair-detail" d="M139 126 Q171 82 207 100 M210 96 Q251 83 280 121"/>
+      <path class="glasses" d="M136 198 Q166 182 190 198 L190 222 Q164 239 139 221Z M230 198 Q254 182 284 198 L281 221 Q254 239 230 222Z M190 207 L230 207"/>
+      ${sharedFace()}
+      <path class="collar" d="M177 281 L210 317 L243 281"/>
+    </g>
+    <g class="prop prop-professor">
+      <path d="M302 86 L322 49 L342 86Z" fill="#ffcf68" stroke="#24375c" stroke-width="7"/>
+      <circle cx="322" cy="43" r="10" fill="#ff7e83"/>
+      <path d="M320 108 Q344 95 358 111" fill="none" stroke="#fff2c6" stroke-width="7" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+
+function brainySvg() {
+  return `<svg viewBox="0 0 420 500" role="img" aria-label="Brainy, cheerful pink and purple pattern puzzle mascot">
+    <defs><linearGradient id="brainy-body" x2="0" y2="1"><stop stop-color="#f8b5ed"/><stop offset="1" stop-color="#a86bdc"/></linearGradient></defs>
+    <ellipse class="character-shadow" cx="210" cy="468" rx="112" ry="18"/>
+    <g class="character-body">
+      <path class="leg leg-left" d="M160 397 L151 453 Q147 469 178 469 L201 464 L200 405Z"/>
+      <path class="leg leg-right" d="M260 397 L269 453 Q273 469 242 469 L219 464 L220 405Z"/>
+      <path class="shoe shoe-left" d="M147 452 Q125 458 129 476 Q136 486 191 480 Q202 474 190 459Z"/>
+      <path class="shoe shoe-right" d="M273 452 Q295 458 291 476 Q284 486 229 480 Q218 474 230 459Z"/>
+      <path class="body-core" d="M104 300 Q210 252 316 300 L301 416 Q210 450 119 416Z"/>
+      <path class="hood" d="M112 308 Q93 274 126 263 Q210 229 294 263 Q327 274 308 308 L282 327 Q210 294 138 327Z"/>
+      <path class="hood-string" d="M173 320 L169 363 M247 320 L251 363"/>
+      <circle class="hood-tip" cx="169" cy="366" r="7"/><circle class="hood-tip" cx="251" cy="366" r="7"/>
+      <g class="arm arm-left"><path class="sleeve" d="M111 309 Q77 326 66 373 L54 392 Q45 411 63 418 Q82 420 91 399 L142 354Z"/><path class="hand" d="M48 389 Q27 386 29 407 Q31 426 53 423 Q72 419 71 401Z"/></g>
+      <g class="arm arm-right"><path class="sleeve" d="M309 309 Q343 326 354 373 L366 392 Q375 411 357 418 Q338 420 329 399 L278 354Z"/><path class="hand" d="M372 389 Q393 386 391 407 Q389 426 367 423 Q348 419 349 401Z"/></g>
+      <path class="neck" d="M183 273 L183 303 Q210 320 237 303 L237 273Z"/>
+      <ellipse class="ear" cx="117" cy="224" rx="24" ry="30"/>
+      <ellipse class="ear" cx="303" cy="224" rx="24" ry="30"/>
+      <path class="head" d="M112 216 Q103 125 157 105 Q175 57 210 91 Q247 53 264 105 Q318 125 308 216 Q300 298 210 304 Q120 298 112 216Z"/>
+      <path class="brain-lobe" d="M128 154 Q111 113 153 104 Q159 65 196 92 Q222 65 241 94 Q284 82 291 128 Q318 153 285 177 Q260 194 210 177 Q160 194 135 177Z"/>
+      <path class="brain-line" d="M159 117 Q181 128 171 151 M196 96 Q216 116 198 139 M245 101 Q227 125 252 147 M282 133 Q258 141 270 164"/>
+      <path class="neck-bib" d="M171 289 Q210 320 249 289"/>
+      ${sharedFace()}
+      <path class="badge-star" d="M210 373 L220 394 L244 397 L227 413 L231 436 L210 425 L189 436 L193 413 L176 397 L200 394Z"/>
+    </g>
+    <g class="prop prop-brainy">
+      <path d="M160 98 Q142 44 111 53" fill="none" stroke="#513c83" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="108" cy="49" r="16" fill="#ffe07b" stroke="#513c83" stroke-width="7"/>
+      <path d="M260 98 Q280 41 309 55" fill="none" stroke="#513c83" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="312" cy="51" r="16" fill="#75e5d4" stroke="#513c83" stroke-width="7"/>
+    </g>
+  </svg>`;
+}
+
+function detectiveSvg() {
+  return `<svg viewBox="0 0 420 500" role="img" aria-label="Detective Dot, clever cartoon clue finder">
+    <defs><linearGradient id="dot-coat" x2="0" y2="1"><stop stop-color="#e8bd77"/><stop offset="1" stop-color="#a66d45"/></linearGradient></defs>
+    <ellipse class="character-shadow" cx="210" cy="468" rx="112" ry="18"/>
+    <g class="character-body">
+      <path class="leg leg-left" d="M166 397 L155 453 Q153 469 179 469 L202 465 L202 405Z"/>
+      <path class="leg leg-right" d="M245 397 L255 453 Q257 469 231 469 L208 465 L208 405Z"/>
+      <path class="shoe shoe-left" d="M151 451 Q127 455 128 475 Q131 485 192 481 Q205 474 192 460Z"/>
+      <path class="shoe shoe-right" d="M258 451 Q282 455 281 475 Q278 485 217 481 Q204 474 217 460Z"/>
+      <path class="coat" d="M119 286 Q210 253 301 286 L323 414 Q210 445 97 414Z"/>
+      <path class="coat-panel" d="M176 285 L210 332 L244 285 L228 414 L192 414Z"/>
+      <path class="shirt" d="M183 286 L210 319 L237 286 L229 353 L191 353Z"/>
+      <path class="scarf" d="M184 285 L210 321 L236 285 L225 347 L210 362 L195 347Z"/>
+      <path class="belt" d="M105 386 Q210 404 315 386 L318 402 Q210 422 102 402Z"/>
+      <rect class="belt-buckle" x="196" y="392" width="28" height="24" rx="5"/>
+      <g class="arm arm-left"><path class="sleeve" d="M119 299 Q87 313 76 360 L54 386 Q43 403 60 415 Q77 422 89 401 L139 352Z"/><path class="hand" d="M51 380 Q30 378 31 398 Q31 418 54 420 Q72 416 73 398Z"/></g>
+      <g class="arm arm-right"><path class="sleeve" d="M301 299 Q333 313 344 360 L366 386 Q377 403 360 415 Q343 422 331 401 L281 352Z"/><path class="hand" d="M369 380 Q390 378 389 398 Q389 418 366 420 Q348 416 347 398Z"/></g>
+      <path class="neck" d="M184 259 L184 293 Q210 314 236 293 L236 259Z"/>
+      <ellipse class="ear" cx="119" cy="219" rx="18" ry="27"/>
+      <ellipse class="ear" cx="301" cy="219" rx="18" ry="27"/>
+      <path class="head" d="M121 190 Q117 107 210 96 Q303 107 299 190 L286 255 Q270 291 210 294 Q150 291 134 255Z"/>
+      <path class="hair" d="M116 177 Q104 102 172 78 Q246 50 305 118 L301 166 Q250 133 211 140 Q164 133 116 177Z"/>
+      <path class="cap" d="M100 142 Q108 77 210 71 Q309 77 320 142 Q210 164 100 142Z"/>
+      <path class="cap-brim" d="M87 144 Q210 121 333 144 Q312 169 210 169 Q108 169 87 144Z"/>
+      ${sharedFace()}
+      <path class="coat-button" d="M210 350 L210 380 M210 393 L210 405"/>
+    </g>
+    <g class="prop prop-detective">
+      <circle class="magnifier-glass" cx="342" cy="321" r="43"/>
+      <circle cx="342" cy="321" r="31" fill="#9be8ed" opacity=".38"/>
+      <path class="magnifier-handle" d="M371 352 L401 391" />
+      <path d="M327 305 Q342 292 356 307" fill="none" stroke="#fff" stroke-width="6" opacity=".75"/>
+      <path d="M75 98 L83 78 L91 98 L111 106 L91 114 L83 134 L75 114 L55 106Z" fill="#ffe17e"/>
+    </g>
+  </svg>`;
+}
+
+function glitchBotSvg() {
+  return `<svg viewBox="0 0 420 500" role="img" aria-label="Glitch Bot, friendly logic robot">
+    <defs>
+      <linearGradient id="bot-shell" x2="0" y2="1"><stop stop-color="#d4e6ff"/><stop offset="1" stop-color="#7898d8"/></linearGradient>
+      <linearGradient id="bot-screen" x2="0" y2="1"><stop stop-color="#18385d"/><stop offset="1" stop-color="#0a1d38"/></linearGradient>
+    </defs>
+    <ellipse class="character-shadow" cx="210" cy="468" rx="112" ry="18"/>
+    <g class="character-body">
+      <path class="leg leg-left" d="M158 397 L153 451 L179 466 L204 457 L200 400Z"/>
+      <path class="leg leg-right" d="M262 397 L267 451 L241 466 L216 457 L220 400Z"/>
+      <path class="shoe shoe-left" d="M151 449 L132 462 Q124 480 147 483 L197 480 L195 459Z"/>
+      <path class="shoe shoe-right" d="M269 449 L288 462 Q296 480 273 483 L223 480 L225 459Z"/>
+      <path class="body-core" d="M111 287 Q210 255 309 287 L302 411 Q210 444 118 411Z"/>
+      <rect class="chest-panel" x="161" y="328" width="98" height="68" rx="18"/>
+      <circle class="chest-light light-one" cx="185" cy="350" r="8"/><circle class="chest-light light-two" cx="210" cy="350" r="8"/><circle class="chest-light light-three" cx="235" cy="350" r="8"/>
+      <path class="chest-line" d="M183 374 L237 374"/>
+      <g class="arm arm-left"><path class="sleeve" d="M112 302 L72 340 L54 387 Q46 405 64 414 Q83 418 92 399 L147 352Z"/><rect class="robot-hand" x="37" y="383" width="43" height="40" rx="14"/><path class="finger" d="M48 390 L48 411 M62 390 L62 411"/></g>
+      <g class="arm arm-right"><path class="sleeve" d="M308 302 L348 340 L366 387 Q374 405 356 414 Q337 418 328 399 L273 352Z"/><rect class="robot-hand" x="340" y="383" width="43" height="40" rx="14"/><path class="finger" d="M358 390 L358 411 M372 390 L372 411"/></g>
+      <path class="neck" d="M181 258 L181 291 L239 291 L239 258Z"/>
+      <rect class="head" x="108" y="102" width="204" height="190" rx="55"/>
+      <path class="head-top" d="M143 105 L143 80 Q143 62 160 62 L260 62 Q277 62 277 80 L277 105Z"/>
+      <rect class="screen" x="132" y="137" width="156" height="112" rx="30"/>
+      <g class="robot-eyes">
+        <ellipse class="eye-white" cx="176" cy="183" rx="15" ry="20"/>
+        <ellipse class="pupil" cx="180" cy="185" rx="7" ry="10"/>
+        <ellipse class="eye-white" cx="244" cy="183" rx="15" ry="20"/>
+        <ellipse class="pupil" cx="248" cy="185" rx="7" ry="10"/>
+        <path class="eyelid" d="M160 182 Q176 159 192 182 L192 163 L160 163Z"/>
+        <path class="eyelid" d="M228 182 Q244 159 260 182 L260 163 L228 163Z"/>
+      </g>
+      <path class="mouth mouth-smile" d="M183 220 Q210 240 237 220"/>
+      <ellipse class="mouth mouth-open" cx="210" cy="222" rx="13" ry="17"/>
+      <path class="mouth mouth-flat" d="M190 222 L230 222"/>
+      <path class="mouth mouth-sad" d="M185 232 Q210 211 235 232"/>
+      <circle class="ear" cx="105" cy="194" r="22"/><circle class="ear" cx="315" cy="194" r="22"/>
+      <circle class="ear-light" cx="105" cy="194" r="9"/><circle class="ear-light" cx="315" cy="194" r="9"/>
+      <path class="antenna" d="M210 62 L210 34"/>
+      <circle class="antenna-light" cx="210" cy="27" r="13"/>
+    </g>
+    <g class="prop prop-glitch">
+      <path d="M91 92 L73 78 L91 65 L108 78Z" fill="#ffcf70" stroke="#24375c" stroke-width="6"/>
+      <path d="M310 300 L333 278 L348 298 L326 319Z" fill="#82e7d5" stroke="#24375c" stroke-width="6"/>
+      <path d="M78 253 L58 253 M68 243 L68 263" stroke="#ffcf70" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+
+const CHARACTER_SVGS = {
+  professor: professorSvg,
+  brainy: brainySvg,
+  detective: detectiveSvg,
+  glitch: glitchBotSvg
+};
+
+function setExpression(value) {
+  const character = $("character");
+  character.dataset.expression = value;
+}
+function setGesture(value) {
+  $("character").dataset.gesture = value;
+}
+function setSpeech(text) {
+  $("speech").textContent = text;
+}
+function setTalking(value) {
+  $("character").classList.toggle("talking", Boolean(value));
+  $("speech").classList.toggle("speaking", Boolean(value));
+}
+function renderPuzzle(p) {
+  $("category").textContent = `${p.category.toUpperCase()}  •  ${(p.difficulty || "MEDIUM").toUpperCase()}`;
+  $("prompt").textContent = p.prompt;
+  const visual = $("visual");
+  visual.innerHTML = "";
+  visual.classList.toggle("hidden", !p.visual);
+  $("grid").classList.toggle("hidden", !p.visualGrid);
+  $("grid").innerHTML = "";
+  if (p.visual) {
+    const tokens = p.visual.split(/(\s+)/).filter(Boolean);
+    tokens.forEach((token, index) => {
+      if (/^\s+$/.test(token)) {
+        visual.appendChild(document.createTextNode(token));
+      } else {
+        const span = document.createElement("span");
+        span.className = "visual-token";
+        span.textContent = token;
+        span.style.setProperty("--token-index", index);
+        visual.appendChild(span);
+      }
+    });
+  }
+  if (p.visualGrid) {
+    p.visualGrid.forEach((symbol, index) => {
+      const cell = document.createElement("div");
+      cell.className = "grid-cell";
+      cell.textContent = symbol;
+      cell.style.setProperty("--cell-index", index);
+      $("grid").appendChild(cell);
+    });
+  }
+  $("options").innerHTML = "";
+  p.choices.forEach((choice, i) => {
+    const el = document.createElement("div");
+    el.className = "option";
+    el.textContent = `${String.fromCharCode(65+i)}. ${choice}`;
+    el.dataset.choice = choice;
+    el.style.setProperty("--option-index", i);
+    $("options").appendChild(el);
+  });
+}
+
+window.startEpisode = (p, timelineConfig = window.BRAIN_ARENA_TIMELINE || DEFAULT_TIMELINE) => {
+  if (window.__episodeTimer) clearInterval(window.__episodeTimer);
+  const timeline = timelineConfig || DEFAULT_TIMELINE;
+  const phases = timeline.phases || DEFAULT_TIMELINE.phases;
+  const duration = Number(timeline.duration || 25);
+  renderPuzzle(p);
+  const type = p.character || "professor";
+  const meta = CHARACTER_META[type] || CHARACTER_META.professor;
+  const theme = THEME_META[p.theme] ? p.theme : "neon-lab";
+  const character = $("character");
+  character.dataset.character = type;
+  character.dataset.expression = "excited";
+  character.dataset.gesture = "wave";
+  character.innerHTML = (CHARACTER_SVGS[type] || professorSvg)();
+  const sceneEngine = window.BRAIN_ARENA_SCENE_ENGINE;
+  if (sceneEngine) {
+    sceneEngine.enhanceCharacter(character);
+    sceneEngine.renderScene(theme, p.fingerprint || p.id || `${p.runDate}-${p.sequence}`);
+    sceneEngine.renderPuzzleProp(p.kind || "logic");
+  }
+  $("episode-label").textContent = `EPISODE ${String(p.sequence || 1).padStart(2,"0")}`;
+  $("character-name").textContent = meta.name;
+  $("character-role").textContent = meta.role;
+  $("character-nameplate").style.setProperty("--character-accent", meta.color);
+  $("frame").dataset.theme = theme;
+  $("frame").dataset.kind = p.kind || "logic";
+  $("cta-card").classList.add("hidden");
+  $("cta-sub").textContent = p.commentPrompt || "Choose A, B, C or D and comment below!";
+  character.dataset.personality = p.characterArchetype || meta.role;
+  $("frame").dataset.phase = "intro";
+  $("scene-burst").className = "scene-burst";
+  buildParticles(theme, p.fingerprint || p.id || `${p.runDate}-${p.sequence}`);
+  setTalking(false);
+
+  const voiceLines = timeline.voiceLines || DEFAULT_TIMELINE.voiceLines || [];
+  let activeVoiceIndex = -1;
+  const actingCues = timeline.actingCues || [];
+  let activeActingIndex = -1;
+  const reaction = REACTION_BY_KIND[p.kind] || {};
+  const start = performance.now();
+  let nextBlink = 2.4 + ((p.sequence || 1) % 3) * 0.35;
+  let blinkStartedAt = -1;
+  let current = -1;
+
+  window.__episodeTimer = setInterval(() => {
+    const sec = (performance.now() - start) / 1000;
+    if (sec >= nextBlink) {
+      blinkStartedAt = sec;
+      nextBlink += 2.9 + ((p.sequence || 1) % 4) * 0.22;
+    }
+    character.classList.toggle("blink", blinkStartedAt >= 0 && sec - blinkStartedAt < 0.16);
+    $("progress").style.width = `${Math.min(100, sec / duration * 100)}%`;
+
+    const phaseIndex = phases.reduce((acc, phase, i) => sec >= phase.start ? i : acc, 0);
+    if (phaseIndex !== current) {
+      current = phaseIndex;
+      const phase = phases[current];
+      const name = phase.name;
+      $("frame").dataset.phase = name;
+      setExpression(expressionFor(p.kind, name, phase.expression));
+      setGesture(phase.gesture);
+      setSpeech(phase.speech);
+      setTalking(false);
+      $("footer-copy").textContent = phase.footer;
+      $("speech").classList.remove("speech-pop");
+      void $("speech").offsetWidth;
+      $("speech").classList.add("speech-pop");
+      if (name === "intro") triggerBurst("intro");
+      if (name === "think") triggerBurst("puzzle");
+      if (name === "cta") {
+        triggerBurst("cta");
+        $("cta-card").classList.remove("hidden");
+      }
+      if (name === "outro") triggerBurst("outro");
+    }
+
+    const voiceIndex = voiceLines.findIndex(line => sec >= line.start && sec < line.end);
+    if (voiceIndex !== activeVoiceIndex) {
+      activeVoiceIndex = voiceIndex;
+      const activeLine = voiceIndex >= 0 ? voiceLines[voiceIndex] : null;
+      setTalking(Boolean(activeLine));
+      if (activeLine) {
+        setSpeech(activeLine.text);
+        $("speech").classList.remove("speech-pop");
+        void $("speech").offsetWidth;
+        $("speech").classList.add("speech-pop");
+      }
+    }
+
+    const actingIndex = actingCues.findIndex(cue => sec >= cue.start && sec < cue.end);
+    if (actingIndex !== activeActingIndex) {
+      activeActingIndex = actingIndex;
+      const cue = actingIndex >= 0 ? actingCues[actingIndex] : null;
+      if (cue) {
+        setGesture(cue.gesture);
+        setExpression(cue.expression || "happy");
+      }
+    }
+
+    if (sec >= 9 && sec < 15) {
+      $("timer").textContent = String(Math.max(1, 5 - Math.floor(sec - 9)));
+      $("timer-caption").textContent = "TIME IS RUNNING OUT";
+      $("timer-ring").dataset.urgent = sec >= 13 ? "true" : "false";
+    } else if (sec < 9) {
+      $("timer").textContent = "5";
+      $("timer-caption").textContent = "GET READY";
+      $("timer-ring").dataset.urgent = "false";
+    } else {
+      $("timer").textContent = "✓";
+      $("timer-caption").textContent = "YOUR GUESS TIME";
+      $("timer-ring").dataset.urgent = "false";
+    }
+
+    if (sec >= duration) {
+      clearInterval(window.__episodeTimer);
+      window.__episodeTimer = null;
+      setTalking(false);
+      $("progress").style.width = "100%";
+    }
+  }, 50);
+};
+
+</script>
+<script>window.addEventListener("load",()=>window.startEpisode({"id":"20261203-ep01","sequence":1,"category":"Spatial Reasoning","kind":"spatial","character":"glitch","theme":"space","prompt":"Follow the rotation. Which arrow comes next?","visual":"→     ↙     ↑     ↘     ←     ?","visualGrid":null,"choices":["↖","←","↗","↙"],"fingerprint":"6c2e6be24558ff6572","difficulty":"Medium","characterArchetype":"THE LOGIC ROBOT","challengeHook":"follow the rotating arrows!","commentPrompt":"Choose A, B, C or D and comment below!"},window.BRAIN_ARENA_TIMELINE));</script>
+</body>
+</html>

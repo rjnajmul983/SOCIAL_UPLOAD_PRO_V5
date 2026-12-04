@@ -1,0 +1,16 @@
+node_modules/
+output/
+.cache/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.mp4
+*.webm
+*.wav
+*.mp3
+*.log
+__pycache__/
+*.pyc
+src/render/character-3d.bundle.js

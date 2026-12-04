@@ -1,0 +1,30 @@
+শুরু করার জন্য:
+1) README_BN.md পড়ুন।
+2) docs/GITHUB_SETUP_BN.md অনুসরণ করে GitHub repository তৈরি করুন।
+3) docs/CLOUDFLARE_SETUP_BN.md অনুসরণ করে Worker + D1 deploy করুন।
+4) docs/YOUTUBE_SETUP_BN.md ও docs/FACEBOOK_SETUP_BN.md অনুসারে API credentials তৈরি করুন।
+5) প্রথমে dry_run=true দিয়ে পরীক্ষা করুন।
+6) ENABLE_AUTO_PUBLISH=true করার আগে YouTube ও Facebook-এ আলাদা test publishing যাচাই করুন।
+
+গুরুত্বপূর্ণ: কোনো API key, token, password বা signing key ChatGPT-তে পাঠাবেন না।
+
+Phase 4-এর গুরুত্বপূর্ণ নিয়ম:
+- ভিডিওতে কখনো সঠিক উত্তর বা ব্যাখ্যা দেখানো হবে না।
+- দর্শককে নিজের উত্তর Comment করতে বলা হবে।
+- পুরো ২৫ সেকেন্ড Music থাকবে; Popup, transition ও countdown-এর জোরালো SFX থাকবে।
+- Character-এর English dialogue ও mouth animation sync হবে।
+- GitHub Actions-এ espeak-ng স্বয়ংক্রিয়ভাবে install হবে; Piper neural voice model চাইলে আলাদাভাবে configure করতে হবে।
+- বিস্তারিত: docs/PHASE_4_VOICE_AUDIO_NO_SPOILERS_BN.md
+
+Phase 5: 10 puzzle families, up to 160 daily candidate puzzles, 4 different puzzle families per day, dynamic hooks/comment CTA, and character entrance/wave/glance/lean-in/shrug/surprise/point/jump/cheer/laugh acting. Details: docs/PHASE_5_INTELLIGENT_PUZZLE_ACTING_BN.md
+
+Phase 6: Premium 2.5D Cartoon Production Engine — four layered SVG worlds, character specular material pass, ten puzzle props, stage platform, parallax and themed lighting. See docs/PHASE_6_PREMIUM_CARTOON_ENGINE_BN.md.
+
+Phase 7: True Three.js/WebGL 3D characters, skeletal/face rig, voice-envelope lip sync, animated 3D props. Run npm install, npm run build:3d and npm test. See docs/PHASE_7_TRUE_3D_CHARACTER_ENGINE_BN.md.
+
+Phase 8: Advanced Facial Animation + Motion Capture
+- Voice text -> IPA phonemes -> 12 viseme mouth shapes -> 30fps Three.js facial animation.
+- Optional local MediaPipe video capture -> 33 pose landmarks -> Three.js body-rig retarget.
+- Install optional capture packages only if using motion capture: python -m pip install -r requirements-mocap.txt
+- See docs/PHASE_8_ADVANCED_FACIAL_MOCAP_BN.md and docs/PHASE_8_QA_REPORT_BN.md.
+- Build preview: npm install && npm run build:3d && npm run preview:3d

@@ -1,0 +1,351 @@
+{
+  "duration": 25,
+  "phases": [
+    {
+      "name": "intro",
+      "start": 0,
+      "end": 2.1,
+      "expression": "excited",
+      "gesture": "wave",
+      "speech": "Ready, brain champs?",
+      "footer": "WELCOME TO BRAIN ARENA",
+      "talking": false
+    },
+    {
+      "name": "think",
+      "start": 2.1,
+      "end": 7,
+      "expression": "thinking",
+      "gesture": "think",
+      "speech": "Look closely. Spot the clue!",
+      "footer": "STUDY THE PUZZLE",
+      "talking": false
+    },
+    {
+      "name": "wonder",
+      "start": 7,
+      "end": 9,
+      "expression": "confused",
+      "gesture": "shrug",
+      "speech": "What's your guess?",
+      "footer": "MAKE YOUR CHOICE",
+      "talking": false
+    },
+    {
+      "name": "countdown",
+      "start": 9,
+      "end": 15,
+      "expression": "surprised",
+      "gesture": "point",
+      "speech": "Five! Four! Three! Two! One!",
+      "footer": "5 SECONDS LEFT",
+      "talking": false
+    },
+    {
+      "name": "cta",
+      "start": 15,
+      "end": 20,
+      "expression": "happy",
+      "gesture": "cheer",
+      "speech": "Time's up! Comment below!",
+      "footer": "COMMENT YOUR ANSWER BELOW",
+      "talking": false
+    },
+    {
+      "name": "outro",
+      "start": 20,
+      "end": 25,
+      "expression": "excited",
+      "gesture": "wave",
+      "speech": "Challenge a friend! See you soon!",
+      "footer": "CHALLENGE A FRIEND",
+      "talking": false
+    }
+  ],
+  "voiceLines": [
+    {
+      "start": 0.18,
+      "end": 1.95,
+      "text": "Ready, brain champs?",
+      "speaker": "character"
+    },
+    {
+      "start": 2.25,
+      "end": 4.55,
+      "text": "Look closely. {{challengeHook}}",
+      "speaker": "character"
+    },
+    {
+      "start": 7.12,
+      "end": 8.55,
+      "text": "What's your guess?",
+      "speaker": "character"
+    },
+    {
+      "start": 9.05,
+      "end": 9.65,
+      "text": "Five!",
+      "speaker": "character"
+    },
+    {
+      "start": 10.05,
+      "end": 10.65,
+      "text": "Four!",
+      "speaker": "character"
+    },
+    {
+      "start": 11.05,
+      "end": 11.65,
+      "text": "Three!",
+      "speaker": "character"
+    },
+    {
+      "start": 12.05,
+      "end": 12.65,
+      "text": "Two!",
+      "speaker": "character"
+    },
+    {
+      "start": 13.05,
+      "end": 13.65,
+      "text": "One!",
+      "speaker": "character"
+    },
+    {
+      "start": 15.22,
+      "end": 18.85,
+      "text": "Time's up! {{commentPrompt}}",
+      "speaker": "character"
+    },
+    {
+      "start": 20.22,
+      "end": 23.45,
+      "text": "Challenge a friend! See you soon!",
+      "speaker": "character"
+    }
+  ],
+  "audioCues": [
+    {
+      "time": 0.04,
+      "type": "intro_whoosh"
+    },
+    {
+      "time": 0.22,
+      "type": "intro"
+    },
+    {
+      "time": 0.75,
+      "type": "popup"
+    },
+    {
+      "time": 1.38,
+      "type": "sparkle"
+    },
+    {
+      "time": 1.82,
+      "type": "pop"
+    },
+    {
+      "time": 2.08,
+      "type": "puzzle_whoosh"
+    },
+    {
+      "time": 2.34,
+      "type": "popup"
+    },
+    {
+      "time": 2.72,
+      "type": "option_pop"
+    },
+    {
+      "time": 2.98,
+      "type": "option_pop"
+    },
+    {
+      "time": 3.24,
+      "type": "option_pop"
+    },
+    {
+      "time": 3.5,
+      "type": "option_pop"
+    },
+    {
+      "time": 4.18,
+      "type": "sparkle"
+    },
+    {
+      "time": 5.35,
+      "type": "popup"
+    },
+    {
+      "time": 6.45,
+      "type": "pop"
+    },
+    {
+      "time": 7.1,
+      "type": "thinking"
+    },
+    {
+      "time": 7.75,
+      "type": "popup"
+    },
+    {
+      "time": 8.42,
+      "type": "sparkle"
+    },
+    {
+      "time": 9.04,
+      "type": "countdown_tick"
+    },
+    {
+      "time": 10.04,
+      "type": "countdown_tick"
+    },
+    {
+      "time": 11.04,
+      "type": "countdown_tick"
+    },
+    {
+      "time": 12.04,
+      "type": "countdown_tick"
+    },
+    {
+      "time": 13.04,
+      "type": "countdown_tick"
+    },
+    {
+      "time": 14.04,
+      "type": "final_tick"
+    },
+    {
+      "time": 15.02,
+      "type": "cta_whoosh"
+    },
+    {
+      "time": 15.25,
+      "type": "cta_pop"
+    },
+    {
+      "time": 16.15,
+      "type": "sparkle"
+    },
+    {
+      "time": 17.3,
+      "type": "popup"
+    },
+    {
+      "time": 18.5,
+      "type": "pop"
+    },
+    {
+      "time": 20.1,
+      "type": "outro_whoosh"
+    },
+    {
+      "time": 20.25,
+      "type": "outro"
+    },
+    {
+      "time": 21.25,
+      "type": "popup"
+    },
+    {
+      "time": 22.15,
+      "type": "sparkle"
+    },
+    {
+      "time": 23.4,
+      "type": "pop"
+    },
+    {
+      "time": 24.3,
+      "type": "end_chime"
+    }
+  ],
+  "actingCues": [
+    {
+      "start": 0.0,
+      "end": 0.65,
+      "gesture": "enter",
+      "expression": "excited"
+    },
+    {
+      "start": 0.65,
+      "end": 2.1,
+      "gesture": "wave",
+      "expression": "happy"
+    },
+    {
+      "start": 2.1,
+      "end": 3.45,
+      "gesture": "think",
+      "expression": "thinking"
+    },
+    {
+      "start": 3.45,
+      "end": 4.2,
+      "gesture": "glance-left",
+      "expression": "curious"
+    },
+    {
+      "start": 4.2,
+      "end": 5.05,
+      "gesture": "glance-right",
+      "expression": "curious"
+    },
+    {
+      "start": 5.05,
+      "end": 7.0,
+      "gesture": "lean-in",
+      "expression": "focused"
+    },
+    {
+      "start": 7.0,
+      "end": 8.15,
+      "gesture": "shrug",
+      "expression": "confused"
+    },
+    {
+      "start": 8.15,
+      "end": 9.0,
+      "gesture": "surprise",
+      "expression": "surprised"
+    },
+    {
+      "start": 9.0,
+      "end": 14.0,
+      "gesture": "point",
+      "expression": "surprised"
+    },
+    {
+      "start": 14.0,
+      "end": 15.0,
+      "gesture": "jump",
+      "expression": "excited"
+    },
+    {
+      "start": 15.0,
+      "end": 17.4,
+      "gesture": "cheer",
+      "expression": "happy"
+    },
+    {
+      "start": 17.4,
+      "end": 20.0,
+      "gesture": "laugh",
+      "expression": "happy"
+    },
+    {
+      "start": 20.0,
+      "end": 23.2,
+      "gesture": "wave",
+      "expression": "excited"
+    },
+    {
+      "start": 23.2,
+      "end": 25.0,
+      "gesture": "jump",
+      "expression": "happy"
+    }
+  ]
+}

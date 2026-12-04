@@ -1,0 +1,133 @@
+name: 02 - Build SOCIAL UPLOAD PRO v5 (persistent signing)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-upload-pro-v5-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate v5 Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
+          grep -q 'applicationId = "com.socialupload.pro.v5"' app/build.gradle.kts
+          grep -q 'versionCode = 5' app/build.gradle.kts
+          echo "SOCIAL UPLOAD PRO v5 source validated."
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configure Android SDK 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDKMANAGER" ]]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+          fi
+          if [[ -z "$SDKMANAGER" || ! -x "$SDKMANAGER" ]]; then
+            echo "::error::Android SDK manager was not found."
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          printf 'sdk.dir=%s\n' "$SDK_ROOT" > local.properties
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restore and verify persistent v5 signing key
+        shell: bash
+        env:
+          KEY_B64: ${{ secrets.SOCIAL_UPLOAD_PRO_V5_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${KEY_B64:-}" ]]; then
+            echo "::error::Missing NEW secret SOCIAL_UPLOAD_PRO_V5_KEYSTORE_B64. Run the one-time bootstrap workflow and save its private key artifact first."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/social-upload-pro-v5.keystore"
+          umask 077
+          if ! printf '%s' "$KEY_B64" | base64 --decode > "$KEYSTORE"; then
+            echo "::error::The v5 signing secret is not valid Base64. Recreate it from the downloaded social-upload-pro-v5.keystore file."
+            exit 1
+          fi
+          if ! keytool -list -v -keystore "$KEYSTORE" -storepass android -alias androiddebugkey > "$RUNNER_TEMP/v5-key-info.txt" 2>&1; then
+            echo "::error::The v5 keystore cannot be opened with alias androiddebugkey and password android. Do not install any APK from this run."
+            exit 1
+          fi
+          grep -q 'PrivateKeyEntry' "$RUNNER_TEMP/v5-key-info.txt" || { echo "::error::The v5 keystore does not contain a private key entry."; exit 1; }
+          KEY_SHA1="$(awk '/SHA1:/{print $2; exit}' "$RUNNER_TEMP/v5-key-info.txt")"
+          test -n "$KEY_SHA1" || { echo "::error::Could not read the v5 certificate SHA-1."; exit 1; }
+          {
+            echo "KEY_SHA1=$KEY_SHA1"
+            echo "SOCIAL_UPLOAD_KEYSTORE_PATH=$KEYSTORE"
+            echo "SOCIAL_UPLOAD_KEYSTORE_PASSWORD=android"
+            echo "SOCIAL_UPLOAD_KEY_ALIAS=androiddebugkey"
+            echo "SOCIAL_UPLOAD_KEY_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+          echo "Persistent v5 signing key restored: $KEY_SHA1"
+
+      - name: Run Android unit tests and build v5 APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --stacktrace clean :app:testDebugUnitTest :app:assembleDebug :app:signingReport 2>&1 | tee build-report-v5.txt
+
+      - name: Verify v5 APK signature and prepare output
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          test -x "$APKSIGNER"
+          mkdir -p output
+          "$APKSIGNER" verify --verbose --print-certs "$APK" > output/apk-cert-v5.txt 2>&1
+          APK_SHA1="$(sed -n 's/.*SHA-1 digest: //p' output/apk-cert-v5.txt | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          EXPECTED_SHA1="$(printf '%s' "$KEY_SHA1" | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          if [[ -z "$APK_SHA1" || "$APK_SHA1" != "$EXPECTED_SHA1" ]]; then
+            echo "::error::APK signing certificate differs from the persistent v5 keystore. Do not install this APK."
+            cat output/apk-cert-v5.txt
+            exit 1
+          fi
+          cp "$APK" output/SOCIAL-UPLOAD-PRO-v5.apk
+          cp build-report-v5.txt output/
+          printf 'Application ID: com.socialupload.pro.v5\nVersion: 5.0.0-alpha (versionCode 5)\nSigning SHA-1: %s\n' "$KEY_SHA1" > output/signing-fingerprint-v5.txt
+          echo "Persistent v5 APK signature verified."
+
+      - name: Upload verified v5 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOCIAL-UPLOAD-PRO-v5-APK
+          path: output/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Remove temporary signing key from runner
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/social-upload-pro-v5.keystore" "$RUNNER_TEMP/v5-key-info.txt"

@@ -1,0 +1,178 @@
+name: Daily Puzzle Build & Publish (v5 optional)
+
+on:
+  schedule:
+    # 18:30 UTC = 00:30 Asia/Dhaka (next calendar day)
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Render and validate only; do not publish"
+        required: true
+        type: boolean
+        default: true
+      run_date:
+        description: "Optional Asia/Dhaka date (YYYY-MM-DD); blank uses today's date"
+        required: false
+        type: string
+        default: ""
+      publish_requested:
+        description: "Request live publishing (requires Cloud live-publishing switch)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-upload-pro-v5-puzzle-daily
+  cancel-in-progress: false
+
+jobs:
+  build-render-publish:
+    # Scheduled runs stay disabled until Cloudflare and publishing controls are configured.
+    if: github.event_name != 'schedule' || vars.ENABLE_DAILY_AUTOMATION == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TZ: Asia/Dhaka
+      TIMEZONE: Asia/Dhaka
+      ENABLE_AUTO_PUBLISH: ${{ vars.ENABLE_AUTO_PUBLISH || 'false' }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PRIVACY_STATUS: ${{ vars.YT_PRIVACY_STATUS || 'private' }}
+      META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+      META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v27.0' }}
+      CF_API_BASE: ${{ secrets.CF_API_BASE }}
+      CF_AUTOMATION_KEY: ${{ secrets.CF_AUTOMATION_KEY }}
+      PUBLISH_TIMES: "10:00,13:00,17:00,21:00"
+      REQUIRE_WEBGL_3D: "true"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read Cloud automation controls
+        id: controls
+        env:
+          CF_API_BASE: ${{ secrets.CF_API_BASE }}
+          CF_AUTOMATION_KEY: ${{ secrets.CF_AUTOMATION_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          PUBLISH_REQUESTED: ${{ inputs.publish_requested }}
+        run: |
+          node --input-type=module <<'NODE'
+          const base = (process.env.CF_API_BASE || "").replace(/\/$/, "");
+          const key = process.env.CF_AUTOMATION_KEY || "";
+          if (!base || !key) {
+            console.error("CF_API_BASE and CF_AUTOMATION_KEY are required for v4 cloud controls.");
+            process.exit(1);
+          }
+          const response = await fetch(`${base}/v1/control/settings`, {
+            headers: { Authorization: `Bearer ${key}`, Accept: "application/json" }
+          });
+          if (!response.ok) {
+            console.error(`Cloud control API returned HTTP ${response.status}: ${await response.text()}`);
+            process.exit(1);
+          }
+          const settings = await response.json();
+          const paused = Boolean(settings.paused);
+          const publishEnabled = Boolean(settings.publishEnabled);
+          if (process.env.EVENT_NAME === "workflow_dispatch" && process.env.PUBLISH_REQUESTED === "true" && !publishEnabled) {
+            console.error("Live publishing is disabled in the Cloud control settings.");
+            process.exit(1);
+          }
+          const fs = await import("node:fs");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `paused=${paused}\npublish_enabled=${publishEnabled}\n`);
+          console.log(`Cloud controls: paused=${paused}, publishEnabled=${publishEnabled}`);
+          NODE
+
+      - name: Set up Node.js
+        if: steps.controls.outputs.paused != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        if: steps.controls.outputs.paused != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg
+        if: steps.controls.outputs.paused != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Install Node dependencies
+        if: steps.controls.outputs.paused != 'true'
+        working-directory: puzzle-automation
+        run: npm install
+
+      - name: Install Python dependencies
+        if: steps.controls.outputs.paused != 'true'
+        working-directory: puzzle-automation
+        run: python -m pip install -r requirements.txt
+
+      - name: Install Playwright Chromium
+        if: steps.controls.outputs.paused != 'true'
+        working-directory: puzzle-automation
+        run: npx playwright install --with-deps chromium
+
+      - name: Run regression tests
+        if: steps.controls.outputs.paused != 'true'
+        working-directory: puzzle-automation
+        run: npm test
+
+      - name: Run publishing safety tests
+        if: steps.controls.outputs.paused != 'true'
+        working-directory: puzzle-automation
+        run: python -m unittest discover -s src/tests -p 'test_*.py'
+
+      - name: Generate four daily episodes
+        if: steps.controls.outputs.paused != 'true'
+        working-directory: puzzle-automation
+        env:
+          PUZZLE_DATE: ${{ inputs.run_date }}
+        run: |
+          mkdir -p output
+          node src/puzzles/generate.mjs --out output/episodes.json
+
+      - name: Render videos with original music and sound effects
+        if: steps.controls.outputs.paused != 'true'
+        working-directory: puzzle-automation
+        run: node src/render/render-day.mjs --input output/episodes.json --output output/videos
+
+      - name: Validate MP4 files
+        if: steps.controls.outputs.paused != 'true'
+        working-directory: puzzle-automation
+        run: python src/validate/validate.py --directory output/videos
+
+      - name: Publish or dry-run
+        if: steps.controls.outputs.paused != 'true'
+        working-directory: puzzle-automation
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          MANUAL_DRY_RUN: ${{ inputs.dry_run }}
+          PUBLISH_REQUESTED: ${{ inputs.publish_requested }}
+          AUTOMATION_PUBLISH_ENABLED: ${{ steps.controls.outputs.publish_enabled }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && "$PUBLISH_REQUESTED" == "true" ]]; then
+            python src/publish/publish.py --input output/episodes.json --videos output/videos
+          elif [[ "$EVENT_NAME" == "workflow_dispatch" && "$MANUAL_DRY_RUN" == "true" ]]; then
+            python src/publish/publish.py --input output/episodes.json --videos output/videos --dry-run
+          else
+            python src/publish/publish.py --input output/episodes.json --videos output/videos
+          fi
+
+      - name: Upload rendered preview artifacts
+        if: always() && steps.controls.outputs.paused != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: puzzle-videos-preview
+          path: puzzle-automation/output/
+          retention-days: 7
+          if-no-files-found: warn
