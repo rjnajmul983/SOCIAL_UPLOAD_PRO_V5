@@ -5,9 +5,9 @@ compatibility_date = "2026-12-03"
 [[d1_databases]]
 binding = "DB"
 database_name = "puzzle-automation"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "61faefc6-31c0-41c0-96c8-14ee2a4606c9"
 
 [vars]
 # Replace with the GitHub repository that contains this v5 monorepo.
-GITHUB_REPOSITORY = "YOUR_GITHUB_USERNAME/SOCIAL_UPLOAD_PRO_V5"
+GITHUB_REPOSITORY = "rjnajmul983/SOCIAL_UPLOAD_PRO_V5"
 GITHUB_REF = "main"
