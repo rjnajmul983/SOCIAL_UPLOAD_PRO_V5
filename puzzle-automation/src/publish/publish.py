@@ -132,7 +132,7 @@ def youtube_upload(video_path, episode, publish_dt, token):
             "title": episode["title"][:100],
             "description": episode["description"][:5000],
             "tags": episode.get("tags", [])[:30],
-            "categoryId": "27",
+            "categoryId": "20",
         },
         "status": {
             "privacyStatus": "private",
