@@ -1,61 +1,86 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=1080, initial-scale=1, maximum-scale=1">
-  <title>Brain Arena — Animated Puzzle Show</title>
+  <meta name="color-scheme" content="dark">
+  <title>আপনার IQ পরীক্ষা করা হচ্ছে!</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main id="frame" data-phase="intro" data-theme="neon-lab">
-    <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-    <div class="theme-backdrop" id="theme-backdrop" aria-hidden="true"></div>
-    <div class="environment-layer" id="environment-layer" aria-hidden="true"></div>
-    <div class="particle-layer" id="particle-layer" aria-hidden="true"></div>
-    <div class="scene-burst" id="scene-burst" aria-hidden="true"></div>
-    <div class="stage-light" aria-hidden="true"></div>
+  <main id="frame" data-theme="aurora">
+    <div class="backdrop-glow glow-one" aria-hidden="true"></div>
+    <div class="backdrop-glow glow-two" aria-hidden="true"></div>
+    <div class="grid-texture" aria-hidden="true"></div>
+    <div class="orb orb-one" aria-hidden="true"></div>
+    <div class="orb orb-two" aria-hidden="true"></div>
+    <div class="orb orb-three" aria-hidden="true"></div>
+
     <header class="topbar">
-      <div class="brand-mark">BA</div>
-      <div><div class="brand-name">BRAIN ARENA</div><div class="brand-sub">DAILY IQ CHALLENGE</div></div>
-      <div class="episode-pill" id="episode-label">EPISODE 01</div>
-    </header>
-    <section class="host-area">
-      <div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
-      <div class="spark spark-three">✧</div><div class="spark spark-four">✦</div>
-      <div class="stage-platform" id="stage-platform" aria-hidden="true"><span></span><i></i></div>
-      <div id="character" class="character" data-character="professor" data-expression="excited" data-gesture="wave"></div>
-      <div class="speech-bubble" id="speech">Hey, brain champions! Ready?</div>
-      <div class="character-nameplate" id="character-nameplate">
-        <div class="character-name" id="character-name">Professor Pixel</div>
-        <div class="character-role" id="character-role">THE PUZZLE MASTER</div>
+      <div class="brand-lockup">
+        <div class="brand-icon">IQ</div>
+        <div>
+          <div class="brand-name">BRAIN ARENA</div>
+          <div class="brand-sub">বাংলা IQ চ্যালেঞ্জ</div>
+        </div>
       </div>
+      <div class="episode-chip" id="episode-label">পর্ব ০১</div>
+    </header>
+
+    <section class="intro-panel" id="intro-panel">
+      <div class="intro-overline"><span class="overline-dot"></span> আজকের মস্তিষ্কের পরীক্ষা</div>
+      <div class="intro-title">আপনার <span>IQ</span><br>পরীক্ষা করা হচ্ছে!</div>
+      <div class="intro-subtitle">মনোযোগ দিন · ভাবুন · সঠিক উত্তর বেছে নিন</div>
+      <div class="intro-orbit orbit-a"></div>
+      <div class="intro-orbit orbit-b"></div>
+      <div class="intro-star star-a">✦</div>
+      <div class="intro-star star-b">✧</div>
+      <div class="intro-star star-c">✦</div>
     </section>
-    <section class="challenge-card">
-      <div class="puzzle-prop" id="puzzle-prop" aria-hidden="true"></div>
-      <div class="category-label" id="category">MATH & NUMBER PUZZLES</div>
-      <h1 id="prompt">What number comes next?</h1>
-      <div id="visual" class="visual-sequence">2 • 6 • 12 • 20 • ?</div>
-      <div id="grid" class="visual-grid hidden"></div>
-      <div class="options" id="options"></div>
+
+    <section class="quiz-shell" id="quiz-shell" aria-live="off">
+      <div class="quiz-heading">
+        <div class="category-pill" id="category">সংখ্যার ধারা</div>
+        <div class="question-count">একটি প্রশ্ন <span>•</span> ১০ সেকেন্ড</div>
+      </div>
+
+      <article class="question-card">
+        <div class="question-kicker"><span class="kicker-line"></span> চিন্তা করুন</div>
+        <h1 id="prompt">ধারাটির পরের সংখ্যাটি কত?</h1>
+        <div class="visual-sequence" id="visual"></div>
+        <div class="visual-grid hidden" id="visual-grid"></div>
+        <div class="options-grid" id="options"></div>
+      </article>
+
+      <section class="timer-card" id="timer-card">
+        <div class="timer-copy">
+          <div class="timer-label">আপনার হাতে সময়</div>
+          <div class="timer-hint" id="timer-hint">সময় শেষ হওয়ার আগে উত্তর দিন</div>
+        </div>
+        <div class="timer-ring" id="timer-ring">
+          <svg viewBox="0 0 180 180" aria-hidden="true">
+            <circle class="timer-track" cx="90" cy="90" r="78"></circle>
+            <circle class="timer-progress" id="timer-progress" cx="90" cy="90" r="78"></circle>
+          </svg>
+          <div class="timer-number" id="timer-number">১০</div>
+        </div>
+      </section>
+
+      <section class="answer-panel hidden" id="answer-panel">
+        <div class="answer-topline"><span class="answer-check">✓</span> সময় শেষ — এবার উত্তর মিলিয়ে নিন</div>
+        <div class="answer-label">সঠিক উত্তর</div>
+        <div class="answer-value" id="answer-value">খ. ৩০</div>
+        <div class="explanation-label">কেন এই উত্তর?</div>
+        <div class="explanation-text" id="explanation-text"></div>
+      </section>
     </section>
-    <section class="timer-section">
-      <div class="timer-caption" id="timer-caption">YOU HAVE 5 SECONDS</div>
-      <div class="timer-ring" id="timer-ring"><div id="timer">5</div></div>
-    </section>
-    <section class="cta-card hidden" id="cta-card">
-      <div class="cta-kicker">TIME'S UP!</div>
-      <div class="cta-main">WHAT'S YOUR ANSWER?</div>
-      <div class="cta-sub" id="cta-sub">Choose A, B, C or D and comment below!</div>
-      <div class="cta-foot">NO SPOILERS · CHALLENGE A FRIEND</div>
-    </section>
+
     <footer class="footer">
-      <div class="footer-line"></div>
-      <div id="footer-copy">WELCOME TO BRAIN ARENA</div>
-      <div class="footer-progress"><div id="progress"></div></div>
+      <div class="footer-message" id="footer-message">আপনি কি সঠিক উত্তর দিতে পারবেন?</div>
+      <div class="footer-progress-track"><div class="footer-progress-fill" id="footer-progress"></div></div>
+      <div class="footer-meta"><span>BRAIN ARENA</span><span id="footer-time">IQ • ০১ / ০৪</span></div>
     </footer>
   </main>
-  <script src="./scene-engine.js"></script>
-  <script src="./character-3d.bundle.js"></script>
-  <script src="./game.js"></script>
+  <script src="./quiz-player.js"></script>
 </body>
 </html>
