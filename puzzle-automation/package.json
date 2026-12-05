@@ -1,22 +1,18 @@
 {
-  "name": "social-upload-pro-puzzle-automation",
-  "version": "0.8.0",
+  "name": "social-upload-pro-bangla-iq-automation",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
-  "description": "Three.js character engine with phoneme-informed viseme facial animation, MediaPipe pose capture retargeting, 3D props and daily puzzle video automation",
+  "description": "Bangla IQ quiz video automation with original emotional instrumental music, timed 2D rendering, Cloudflare D1 and scheduled publishing",
   "scripts": {
     "generate": "node src/puzzles/generate.mjs --out output/episodes.json",
     "render": "node src/render/render-day.mjs --input output/episodes.json --output output/videos",
-    "test": "node --test src/tests/*.test.mjs",
-    "build:3d": "node src/render/build-3d.mjs",
-    "preview:3d": "node src/render/build-preview.mjs"
-  },
-  "devDependencies": {
-    "playwright": "^1.56.1",
-    "typescript": "^5.7.2"
+    "test": "node --test src/tests/generator.test.mjs src/tests/video-pipeline.test.mjs src/tests/v4-worker-smoke.test.mjs src/tests/v5-integration.test.mjs"
   },
   "dependencies": {
-    "esbuild": "0.25.11",
-    "three": "0.180.0"
+    "playwright": "^1.56.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
   }
 }
