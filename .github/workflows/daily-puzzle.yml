@@ -49,7 +49,6 @@ jobs:
       CF_API_BASE: ${{ secrets.CF_API_BASE }}
       CF_AUTOMATION_KEY: ${{ secrets.CF_AUTOMATION_KEY }}
       PUBLISH_TIMES: "10:00,13:00,17:00,21:00"
-      REQUIRE_WEBGL_3D: "true"
 
     steps:
       - name: Checkout
@@ -105,7 +104,14 @@ jobs:
         if: steps.controls.outputs.paused != 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng
+          sudo apt-get install -y ffmpeg fontconfig fonts-noto-core fonts-noto-color-emoji
+          fc-cache -f
+
+      - name: Verify Bengali font availability
+        if: steps.controls.outputs.paused != 'true'
+        run: |
+          fc-match -f "%{family}\n" "Noto Sans Bengali" | grep -q "Noto Sans Bengali"
+          fc-match -f "%{family}\n" "Noto Color Emoji" | grep -q "Noto Color Emoji"
 
       - name: Install Node dependencies
         if: steps.controls.outputs.paused != 'true'
@@ -141,7 +147,7 @@ jobs:
           mkdir -p output
           node src/puzzles/generate.mjs --out output/episodes.json
 
-      - name: Render videos with original music and sound effects
+      - name: Render Bengali IQ videos with emotional instrumental BGM
         if: steps.controls.outputs.paused != 'true'
         working-directory: puzzle-automation
         run: node src/render/render-day.mjs --input output/episodes.json --output output/videos
@@ -160,10 +166,12 @@ jobs:
           PUBLISH_REQUESTED: ${{ inputs.publish_requested }}
           AUTOMATION_PUBLISH_ENABLED: ${{ steps.controls.outputs.publish_enabled }}
         run: |
-          if [[ "$EVENT_NAME" == "workflow_dispatch" && "$PUBLISH_REQUESTED" == "true" ]]; then
-            python src/publish/publish.py --input output/episodes.json --videos output/videos
-          elif [[ "$EVENT_NAME" == "workflow_dispatch" && "$MANUAL_DRY_RUN" == "true" ]]; then
-            python src/publish/publish.py --input output/episodes.json --videos output/videos --dry-run
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ "$MANUAL_DRY_RUN" == "true" || "$PUBLISH_REQUESTED" != "true" ]]; then
+              python src/publish/publish.py --input output/episodes.json --videos output/videos --dry-run
+            else
+              python src/publish/publish.py --input output/episodes.json --videos output/videos
+            fi
           else
             python src/publish/publish.py --input output/episodes.json --videos output/videos
           fi
