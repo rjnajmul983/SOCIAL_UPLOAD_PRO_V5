@@ -1,145 +1,216 @@
 #!/usr/bin/env python3
-# Original procedural music and punchy, timeline-synchronized SFX.
-# No commercial songs, copyrighted samples, or external sound files are used.
-import argparse, json, math, random, shutil, struct, subprocess, tempfile, wave
+"""Generate original instrumental cinematic music and subtle quiz sound effects.
+No speech, TTS, vocals, commercial samples, or external audio assets are used.
+"""
+import argparse
+import json
+import math
+import random
+import struct
+import wave
 from pathlib import Path
 
-SR = 22050
+SAMPLE_RATE = 22050
 DURATION = 25.0
-N = int(SR * DURATION)
+SAMPLE_COUNT = int(SAMPLE_RATE * DURATION)
+TAU = 2.0 * math.pi
 
-def write_wav(path, samples):
+
+def clamp(value, low=-0.96, high=0.96):
+    return max(low, min(high, value))
+
+
+def write_stereo_wav(path, left, right):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    frames = bytearray()
-    for x in samples:
-        # Soft saturation prevents harsh digital clipping before the final FFmpeg limiter.
-        x = math.tanh(x * 1.10)
-        frames.extend(struct.pack("<h", int(max(-1.0, min(1.0, x)) * 32767)))
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes(frames)
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(2)
+        wav.setsampwidth(2)
+        wav.setframerate(SAMPLE_RATE)
+        frames = bytearray()
+        for l_value, r_value in zip(left, right):
+            # Soft saturation catches rare peaks before AAC encoding.
+            l_value = math.tanh(l_value * 1.08)
+            r_value = math.tanh(r_value * 1.08)
+            frames.extend(struct.pack("<hh", int(clamp(l_value) * 32767), int(clamp(r_value) * 32767)))
+        wav.writeframes(frames)
+
+
+def write_mono_wav(path, samples):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(SAMPLE_RATE)
+        frames = bytearray()
+        for sample in samples:
+            frames.extend(struct.pack("<h", int(clamp(math.tanh(sample * 1.04)) * 32767)))
+        wav.writeframes(frames)
+
+
+def add_piano(left, right, start, duration, frequency, volume=0.08, pan=0.0):
+    begin = max(0, int(start * SAMPLE_RATE))
+    count = min(int(duration * SAMPLE_RATE), SAMPLE_COUNT - begin)
+    if count <= 0:
+        return
+    left_gain = math.sqrt((1.0 - max(-0.95, min(0.95, pan))) * 0.5) * 1.42
+    right_gain = math.sqrt((1.0 + max(-0.95, min(0.95, pan))) * 0.5) * 1.42
+    phase = 0.0
+    for index in range(count):
+        local = index / SAMPLE_RATE
+        attack = min(1.0, local / 0.012)
+        envelope = attack * math.exp(-4.8 * local)
+        phase += TAU * frequency / SAMPLE_RATE
+        tone = (
+            math.sin(phase)
+            + 0.34 * math.sin(phase * 2.01 + 0.12)
+            + 0.13 * math.sin(phase * 3.98 + 0.3)
+            + 0.045 * math.sin(phase * 6.03)
+        ) * envelope * volume
+        left[begin + index] += tone * left_gain
+        right[begin + index] += tone * right_gain
+
 
 def music(theme, kind):
-    roots = [196.0, 220.0, 174.61, 207.65]
-    root = roots[(theme - 1) % len(roots)]
-    scale = [1.0, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888]
-    notes = [root * x for x in scale]
-    samples = [0.0] * N
-    beat = 60.0 / (108.0 if kind in ("riddle", "logic") else 114.0)
-    for i in range(N):
-        t = i / SR
-        bar = int(t // (beat * 4))
-        chord_root = root * [1.0, 1.26, 1.498, 1.335][bar % 4]
-        pad = (
-            math.sin(2*math.pi*chord_root*t) +
-            0.55*math.sin(2*math.pi*chord_root*1.26*t) +
-            0.42*math.sin(2*math.pi*chord_root*1.498*t)
-        ) * 0.075
-        step = int(t // (beat / 2))
-        note = notes[(step + theme) % len(notes)]
-        local = t % (beat / 2)
-        pluck = math.sin(2*math.pi*note*t) * math.exp(-local*7.0) * 0.105
-        bass = math.sin(2*math.pi*(root/2)*t) * 0.048
-        pulse = 0.94 + 0.06*math.sin(2*math.pi*1.8*t)
-        # Continuous pad + rhythmic plucks across the entire 25-second episode.
-        samples[i] = (pad + pluck + bass) * pulse
-    fade_in = int(.18 * SR)
-    for i in range(fade_in):
-        samples[i] *= i / max(1, fade_in)
-    # Only a tiny anti-click fade at the very end; music is present throughout the episode.
-    fade_out = int(.12 * SR)
-    for i in range(N-fade_out, N):
-        samples[i] *= max(0, (N-i) / max(1, fade_out))
-    return samples
+    # A gentle minor-to-hopeful cinematic progression, built from synthesized
+    # felt-piano notes and warm detuned string-like pads.
+    progressions = [
+        (146.83, (146.83, 174.61, 220.00)),  # Dm
+        (116.54, (116.54, 146.83, 174.61)),  # Bb
+        (87.31, (87.31, 110.00, 130.81)),    # F
+        (130.81, (130.81, 164.81, 196.00)),  # C
+    ]
+    # Rotate the opening chord by puzzle sequence for subtle variety.
+    offset = (max(1, int(theme)) - 1) % len(progressions)
+    chords = progressions[offset:] + progressions[:offset]
+    left = [0.0] * SAMPLE_COUNT
+    right = [0.0] * SAMPLE_COUNT
+    beat_seconds = 0.5
+    arpeggio_notes = []
+    for bar in range(4):
+        chord_notes = chords[bar][1]
+        for step, note in enumerate((chord_notes[1], chord_notes[2], chord_notes[0] * 2, chord_notes[2] * 2)):
+            arpeggio_notes.append((bar * 6.25 + step * beat_seconds, note, (-0.32, 0.28, -0.12, 0.38)[step]))
+    # A sparse, warm piano motif gives the music an emotional but uplifting arc.
+    melody = [
+        (0.75, 440.00), (2.55, 523.25), (4.2, 587.33),
+        (6.7, 523.25), (8.45, 493.88), (10.25, 440.00),
+        (12.2, 392.00), (14.0, 440.00), (15.25, 587.33),
+        (17.0, 659.25), (19.1, 587.33), (21.1, 523.25),
+        (23.0, 659.25),
+    ]
+    for start, frequency, pan in arpeggio_notes:
+        add_piano(left, right, start, 1.05, frequency, 0.055, pan)
+    for index, (start, frequency) in enumerate(melody):
+        add_piano(left, right, start, 1.65, frequency, 0.052 if start < 15 else 0.064, (-0.22 if index % 2 == 0 else 0.22))
 
-def add_tone(samples, start, length, f0, f1=None, volume=0.25, kind="sine"):
-    begin = max(0, int(start * SR))
-    count = min(int(length * SR), N - begin)
-    if count <= 0: return
+    for sample in range(SAMPLE_COUNT):
+        t = sample / SAMPLE_RATE
+        chord_index = min(3, int(t / 6.25))
+        chord = chords[chord_index][1]
+        # Soft string pad: fundamental + restrained upper partials and detune.
+        pad_l = 0.0
+        pad_r = 0.0
+        for note_index, frequency in enumerate(chord):
+            phase = TAU * frequency * t
+            pad_l += math.sin(phase) + 0.16 * math.sin(TAU * (frequency * 1.003) * t)
+            pad_r += math.sin(phase + 0.012) + 0.16 * math.sin(TAU * (frequency * 0.997) * t)
+        pad_l *= 0.014
+        pad_r *= 0.014
+        bass = math.sin(TAU * chords[chord_index][0] * 0.5 * t) * 0.021
+        # A very quiet shimmer keeps the background cinematic without competing
+        # with the on-screen question or countdown.
+        shimmer = math.sin(TAU * 1174.66 * t) * 0.0032 + math.sin(TAU * 1567.98 * t) * 0.0018
+        swell = 0.82 + 0.12 * math.sin(TAU * t / 18.0)
+        reveal_lift = 1.0 + (0.13 * math.exp(-((t - 16.0) / 2.2) ** 2))
+        fade_in = min(1.0, t / 1.1)
+        fade_out = min(1.0, max(0.0, (DURATION - t) / 1.8))
+        gain = swell * reveal_lift * fade_in * fade_out
+        left[sample] += (pad_l + bass + shimmer) * gain * 3.5
+        right[sample] += (pad_r + bass + shimmer * 0.92) * gain * 3.5
+    return left, right
+
+
+def add_tone(samples, start, length, f0, f1=None, volume=0.18, kind="sine"):
+    begin = max(0, int(start * SAMPLE_RATE))
+    count = min(int(length * SAMPLE_RATE), SAMPLE_COUNT - begin)
+    if count <= 0:
+        return
     f1 = f0 if f1 is None else f1
     phase = 0.0
-    for j in range(count):
-        p = j / max(1, count - 1)
-        env = min(1.0, p * 20) * ((1-p) ** 1.45)
-        freq = f0 + (f1 - f0) * p
-        phase += 2 * math.pi * freq / SR
+    for index in range(count):
+        progress = index / max(1, count - 1)
+        envelope = min(1.0, progress * 18.0) * ((1.0 - progress) ** 1.8)
+        frequency = f0 + (f1 - f0) * progress
+        phase += TAU * frequency / SAMPLE_RATE
         if kind == "noise":
-            sample = random.uniform(-1, 1)
+            value = random.uniform(-1.0, 1.0)
         elif kind == "bell":
-            sample = math.sin(phase) + .38 * math.sin(phase * 2.01) + .12 * math.sin(phase*3.02)
+            value = math.sin(phase) + 0.34 * math.sin(phase * 2.01) + 0.12 * math.sin(phase * 3.02)
         elif kind == "soft":
-            sample = .72 * math.sin(phase) + .22 * math.sin(phase * 0.5)
-        elif kind == "square":
-            sample = 1.0 if math.sin(phase) >= 0 else -1.0
+            value = 0.76 * math.sin(phase) + 0.20 * math.sin(phase * 0.5)
         else:
-            sample = math.sin(phase)
-        samples[begin+j] += sample * env * volume
+            value = math.sin(phase)
+        samples[begin + index] += value * envelope * volume
 
-def sound_for_cue(samples, cue, kind, character, seed):
-    t = float(cue.get("time", 0))
+
+def sound_for_cue(samples, cue, seed):
+    time = float(cue.get("time", 0))
     cue_type = cue.get("type", "")
-    if cue_type in ("intro_whoosh","puzzle_whoosh","cta_whoosh","outro_whoosh"):
-        add_tone(samples,t,.34,160,1250,.25,"noise")
-        add_tone(samples,t+.06,.25,260,780,.13,"soft")
-    elif cue_type == "intro":
-        add_tone(samples,t,.32,660,990,.24,"bell")
-        add_tone(samples,t+.07,.36,880,1320,.16,"bell")
-    elif cue_type in ("popup","cta_pop"):
-        add_tone(samples,t,.20,780,330,.32,"soft")
-        add_tone(samples,t+.025,.12,1250,780,.14,"bell")
-    elif cue_type in ("pop","option_pop"):
-        add_tone(samples,t,.14,620,150,.32,"soft")
-        add_tone(samples,t+.025,.08,1450,900,.12)
-    elif cue_type == "puzzle":
-        add_tone(samples,t,.34,540,240,.22,"soft")
-        add_tone(samples,t+.12,.18,1250,850,.12)
-    elif cue_type == "thinking":
-        base = 720 if kind in ("pattern","grid") else 610
-        add_tone(samples,t,.40,base,base*1.55,.22,"bell")
-    elif cue_type in ("tick","countdown_tick"):
-        add_tone(samples,t,.15,1150,720,.25,"square")
-        add_tone(samples,t+.025,.08,1650,1100,.12)
+    if cue_type == "intro_whoosh" or cue_type == "outro_whoosh":
+        add_tone(samples, time, 0.48, 150, 1050, 0.11, "noise")
+        add_tone(samples, time + 0.06, 0.35, 330, 660, 0.09, "soft")
+    elif cue_type in ("intro_chime", "question_pop"):
+        add_tone(samples, time, 0.48, 660, 990, 0.13, "bell")
+        add_tone(samples, time + 0.09, 0.42, 880, 1320, 0.09, "bell")
+    elif cue_type == "timer_start":
+        add_tone(samples, time, 0.22, 520, 760, 0.08, "soft")
+    elif cue_type == "countdown_tick":
+        add_tone(samples, time, 0.12, 880, 720, 0.075, "soft")
     elif cue_type == "final_tick":
-        add_tone(samples,t,.25,1550,880,.36,"square")
-        add_tone(samples,t+.12,.20,980,620,.24,"bell")
+        add_tone(samples, time, 0.20, 1100, 680, 0.13, "soft")
+        add_tone(samples, time + 0.07, 0.22, 660, 520, 0.10, "bell")
+    elif cue_type in ("answer_reveal", "answer_chime"):
+        base = 15.0 if cue_type == "answer_reveal" else time
+        add_tone(samples, base, 0.65, 523.25, 659.25, 0.16, "bell")
+        add_tone(samples, base + 0.10, 0.62, 659.25, 784.0, 0.13, "bell")
+        add_tone(samples, base + 0.20, 0.72, 783.99, 987.77, 0.10, "bell")
     elif cue_type == "sparkle":
-        random.seed(seed + int(t*100))
-        for j in range(5):
-            add_tone(samples,t+j*.045,.22,1250+j*170,1850+j*150,.14,"bell")
-    elif cue_type == "cta":
-        add_tone(samples,t,.35,480,820,.22,"bell")
-    elif cue_type == "outro":
-        add_tone(samples,t,.40,523,784,.22,"bell")
-        add_tone(samples,t+.12,.45,659,988,.18,"bell")
-    elif cue_type == "end_chime":
-        for j, freq in enumerate((784,988,1175)):
-            add_tone(samples,t+j*.09,.40,freq,freq*1.01,.18,"bell")
+        random.seed(seed + int(time * 100))
+        for index in range(4):
+            add_tone(samples, time + index * 0.055, 0.20, 1250 + index * 130, 1700 + index * 150, 0.045, "bell")
+    elif cue_type in ("outro_chime", "end_chime"):
+        for index, frequency in enumerate((523.25, 659.25, 783.99)):
+            add_tone(samples, time + index * 0.10, 0.48, frequency, frequency * 1.005, 0.095, "bell")
 
-def sfx(theme, kind, character, timeline):
-    seed = theme * 991 + sum(ord(c) for c in (kind + character))
+
+def sfx(theme, kind, timeline):
+    seed = int(theme) * 991 + sum(ord(char) for char in kind)
     random.seed(seed)
-    samples = [0.0] * N
-    cues = timeline.get("audioCues", [])
-    for cue in cues:
-        sound_for_cue(samples, cue, kind, character, seed)
+    samples = [0.0] * SAMPLE_COUNT
+    for cue in timeline.get("audioCues", []):
+        sound_for_cue(samples, cue, seed)
     return samples
 
-def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--theme",type=int,default=1)
-    parser.add_argument("--kind",default="logic")
-    parser.add_argument("--character",default="professor")
-    parser.add_argument("--timeline",default="src/render/timeline.json")
-    parser.add_argument("--out",default="output/audio")
-    args=parser.parse_args()
-    timeline=json.loads(Path(args.timeline).read_text(encoding="utf-8"))
-    out=Path(args.out)
-    write_wav(out/"music.wav",music(args.theme,args.kind))
-    write_wav(out/"sfx.wav",sfx(args.theme,args.kind,args.character,timeline))
-    print(f"Generated continuous {DURATION:.0f}s music + {len(timeline.get('audioCues',[]))} punchy SFX cues")
 
-if __name__=="__main__":
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--theme", type=int, default=1)
+    parser.add_argument("--kind", default="logic")
+    parser.add_argument("--timeline", default="src/render/timeline.json")
+    parser.add_argument("--out", default="output/audio")
+    args = parser.parse_args()
+    timeline = json.loads(Path(args.timeline).read_text(encoding="utf-8"))
+    if abs(float(timeline.get("duration", 0)) - DURATION) > 0.001:
+        raise SystemExit(f"Timeline duration must be exactly {DURATION:.0f} seconds.")
+    output = Path(args.out)
+    left, right = music(args.theme, args.kind)
+    write_stereo_wav(output / "music.wav", left, right)
+    effects = sfx(args.theme, args.kind, timeline)
+    write_mono_wav(output / "sfx.wav", effects)
+    print(f"Generated {DURATION:.0f}s original emotional instrumental BGM and {len(timeline.get('audioCues', []))} synchronized SFX cues; no voice track.")
+
+
+if __name__ == "__main__":
     main()
